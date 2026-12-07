@@ -1,6 +1,6 @@
 # Final Drill L1–L3
 
-Offline study drill for COMS E6998 lectures 1–3 (177 questions, incl. past quiz questions).
+Offline study drill for COMS E6998 lectures 1–3 (189 questions, incl. past quiz questions).
 
 **iPhone:** open the site in Safari → Share → Add to Home Screen. Open it once from the icon while online; after that it works with no signal.
 

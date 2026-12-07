@@ -340,6 +340,52 @@ o:["A general-purpose GPU","An application-specific integrated circuit (ASIC) bu
 o:["Up = more nodes; Out = bigger node","Up = more/faster GPUs in one node (e.g., DGX); Out = many nodes (distributed)","Both mean adding RAM","No difference"],a:[1],h:"Vertical vs horizontal.",e:"Scale-up: single node with more/faster GPUs (DGX-1 8×P100, DGX-2 16×V100). Scale-out: multiple nodes (e.g., Summit).",s:"L1 slides 68, 73"}
 );
 
+// LECTURE 1: extra sync/async SGD drill (Rob expects this on the final)
+Q.push(
+{l:1,src:"New",tag:"SGD focus",t:"fill",q:"Name the variant. P learners, 1 < K < P.",
+p:[{k:"PS waits for gradients from K learners, cancels the rest",a:"K-sync",x:["ksync","k sync"]},{k:"PS waits for K minibatches from ANY learners, cancels unfinished ones",a:"K-batch sync",x:["kbatchsync","k-batch-sync"]},{k:"PS waits for K learners, does NOT cancel the rest",a:"K-async",x:["kasync","k async"]},{k:"PS waits for K minibatches from any learners, does NOT cancel",a:"K-batch async",x:["kbatchasync","k-batch-async"]},{k:"PS updates as soon as any single gradient arrives",a:"Async",x:["async sgd","async-sgd"]},{k:"PS waits for all P learners",a:"Sync",x:["fully sync","fully-sync","sync sgd","sync-sgd"]}],
+h:"Two questions decide it: wait for learners or for minibatches? Cancel stragglers (sync family) or not (async family)?",
+e:"Sync family cancels stragglers → no staleness. Async family lets them finish → stale gradients. 'Batch' versions count minibatches from anyone, so a fast learner can contribute more than one.",s:"L1 slides 83, 86"},
+{l:1,src:"New",tag:"SGD focus",t:"fill",q:"Which variant does each special case collapse to? (Answer Sync, Async, or 'none')",
+p:[{k:"K-sync with K = P",a:"Sync",x:["fully sync","fully-sync"]},{k:"K-async with K = 1",a:"Async"},{k:"K-batch async with K = 1",a:"Async"},{k:"K-batch sync with K = P",a:"none",x:["neither","no"]},{k:"K-async with K = P",a:"none",x:["neither","no"]}],
+h:"Sync family collapses at K = P (wait for everyone). Async family collapses at K = 1 (wait for one). K-batch sync at K=P can take P minibatches from fewer than P learners.",
+e:"K-sync(K=P) = Sync. K-async(K=1) = K-batch async(K=1) = Async. K-batch sync(K=P) ≠ Sync because the P minibatches can come from a subset of learners. K-async(K=P) waits for all but doesn't cancel, so it isn't plain Sync either.",s:"L1 slides 83, 86 (Quiz 1 Q8)"},
+{l:1,src:"New",tag:"SGD focus",t:"mcq",q:"Which pairing of runtime and error is correct (Dutta et al. 2018)?",
+o:["K-batch async: lower runtime than K-async, same error convergence","K-batch async: same runtime as K-async, better error","K-batch sync: higher runtime than K-sync","K-sync: has stale gradients"],a:[0],
+h:"The 'batch' trick only removes idle waiting.",e:"K-batch versions match their K counterparts in error convergence but run faster per iteration. Sync-family variants have no staleness.",s:"L1 slides 83, 86"},
+{l:1,src:"New",tag:"SGD focus",t:"multi",q:"Select ALL variants that can produce stale gradients.",
+o:["Sync","K-sync","K-batch sync","Async","K-async","K-batch async"],a:[3,4,5],
+h:"Staleness needs a learner that keeps computing on old weights while the PS moves on.",
+e:"Only the async family (Async, K-async, K-batch async): stragglers aren't cancelled, so they finish on old parameters. Sync variants cancel/restart stragglers.",s:"L1 slides 84, 86"},
+{l:1,src:"New",tag:"SGD focus",t:"mcq",q:"In K-batch SYNC, after a learner pushes its gradient, what does it compute next?",
+o:["Nothing until the PS update","A gradient on the next minibatch, using the same local parameter value (no new update yet)","A gradient on stale parameters from 2 versions ago","It is cancelled"],a:[1],
+h:"The PS hasn't updated yet. It is still collecting K minibatches.",
+e:"It fetches the current PS parameters (unchanged within the iteration) and starts the next minibatch. Once K minibatches arrive, the PS updates and cancels the unfinished learners.",s:"L1 slide 83"},
+{l:1,src:"New",tag:"SGD focus",t:"mcq",q:"In K-batch ASYNC, a learner that finishes pushes its gradient and then…",
+o:["Waits for all others","Fetches the CURRENT PS value (possibly newer) and starts its next minibatch; unfinished learners keep going","Gets cancelled","Restarts with the initial weights"],a:[1],
+h:"Async never cancels.",e:"It pulls the current PS parameters and continues. Others aren't cancelled, so their gradients may be stale when they arrive.",s:"L1 slide 86"},
+{l:1,src:"New",tag:"SGD focus",t:"fill",q:"Async PS, starts at version 10. Gradients arrive in this order, each tagged with the version it was computed on: W10, W9, W11, W8, W13. (Each arrival makes one update.)",
+p:[{k:"Staleness of arrival 1 (W10)",a:"0",n:0},{k:"Staleness of arrival 2 (W9)",a:"2",n:2},{k:"Staleness of arrival 3 (W11)",a:"1",n:1},{k:"Staleness of arrival 4 (W8)",a:"5",n:5},{k:"Staleness of arrival 5 (W13)",a:"1",n:1},{k:"Mean staleness",a:"1.8",n:1.8}],
+h:"PS version before each update: 10, 11, 12, 13, 14.",
+e:"10−10=0, 11−9=2, 12−11=1, 13−8=5, 14−13=1. Mean = 9/5 = 1.8. Final PS version = 15.",s:"L1 slide 85"},
+{l:1,src:"New",tag:"SGD focus",t:"fill",q:"Async PS is at W200. Worker A pulled W196 and Worker B pulled W199. B pushes first, then A. Write the two updates.",
+p:[{k:"W201 = W200 − α·grad(?)",a:"W199",x:["w199","199"]},{k:"Staleness of B's update",a:"1",n:1},{k:"W202 = W201 − α·grad(?)",a:"W196",x:["w196","196"]},{k:"Staleness of A's update",a:"5",n:5}],
+h:"The gradient is always evaluated at the version the worker pulled; the update is applied to the current PS version.",
+e:"W201 = W200 − α·grad(W199), staleness 1. W202 = W201 − α·grad(W196), staleness 201 − 196 = 5.",s:"L1 slides 84–85"},
+{l:1,src:"New",tag:"SGD focus",t:"mcq",q:"Error vs wall-clock time: what does the Sync vs Async plot look like (same learning rate)?",
+o:["Async decays faster in time but plateaus at a higher error floor","Sync decays faster and has a higher floor","They overlap","Async never converges"],a:[0],
+h:"Speed vs staleness trade-off.",e:"Async: no straggler waiting → faster initial decay; stale gradients → higher final error. Sync: slower per unit time, lower floor.",s:"L1 slide 87"},
+{l:1,src:"New",tag:"SGD focus",t:"short",q:"Explain the convergence vs runtime trade-off between synchronous and asynchronous SGD in 2–3 sentences.",
+a:"Sync SGD waits for all (or K) learners each update, so stragglers slow every iteration, but every gradient is fresh, giving stable convergence and a lower error floor. Async SGD updates as gradients arrive, so there is no waiting and runtime per update is low, but gradients can be stale (computed on old weights), which can make training unstable, slow convergence per update, and leave a higher error floor. K and K-batch variants trade between the two.",
+h:"Sync pays in waiting; async pays in staleness.",e:"Key words for full marks: stragglers, stale gradients, error floor, runtime per iteration.",s:"L1 slides 82–87"},
+{l:1,src:"New",tag:"SGD focus",t:"short",q:"Why does K-batch sync beat K-sync on runtime even though both wait for K gradients?",
+a:"In K-sync each of the K gradients must come from a different learner, so you wait for the K-th fastest learner. In K-batch sync any learner can contribute several minibatches, so fast learners keep working and the K minibatches arrive sooner. Error convergence is the same.",
+h:"Who is allowed to contribute the K gradients?",e:"Same idea makes K-batch async faster than K-async.",s:"L1 slide 83"},
+{l:1,src:"New",tag:"SGD focus",t:"mcq",q:"Both parameter server and ring all-reduce, as described in lecture, perform…",
+o:["Asynchronous updates","Synchronous parameter updates","No reduction","Only model parallelism"],a:[1],
+h:"Note at the bottom of the comm-cost slide.",e:"Both involve synchronous updates. Communication topology (PS vs ring) is a separate choice from sync vs async.",s:"L1 slide 97"}
+);
+
 // LECTURE 2
 Q.push(
 // ---------- Quiz originals ----------
@@ -632,11 +678,11 @@ try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+"-cfg")||"{}"))}catch(
 const saveCfg=()=>{try{localStorage.setItem(KEY+"-cfg",JSON.stringify(cfg))}catch(e){}};
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const isShort=q=>q.t==="short"||q.t==="fill";
+const isQ=q=>q.src.startsWith("Quiz");const isShort=q=>q.t==="short"||q.t==="fill";
 function pool(){
  return Q.filter(q=>cfg.L[q.l]
   &&(cfg.t==="all"||(cfg.t==="mc"?!isShort(q):isShort(q)))
-  &&(cfg.s==="all"||(cfg.s==="quiz"?q.src!=="New":q.src==="New"))
+  &&(cfg.s==="all"||(cfg.s==="sgd"?/sgd|sync|stale/i.test(q.q+(q.tag||"")):cfg.s==="quiz"?isQ(q):!isQ(q)))
   &&(cfg.w==="all"||(cfg.w==="miss"?(P[q.id]&&P[q.id].last===0):!P[q.id])));
 }
 function seg(el,key,opts){
@@ -645,10 +691,10 @@ function seg(el,key,opts){
 }
 function home(){
  show("home");
- $("#lines").innerHTML=[1,2,3].map(l=>{const n=Q.filter(q=>q.l===l).length,qz=Q.filter(q=>q.l===l&&q.src!=="New").length;
+ $("#lines").innerHTML=[1,2,3].map(l=>{const n=Q.filter(q=>q.l===l).length,qz=Q.filter(q=>q.l===l&&isQ(q)).length;
   return `<button class="line" aria-pressed="${!!cfg.L[l]}" data-l="${l}"><span class="rd" style="background:${LC[l]}">L${l}</span><span><b>${LN[l]}</b><small>${n} questions · ${qz} from past quizzes</small></span></button>`}).join("");
  seg($("#tsel"),"t",[["all","All"],["mc","MCQ & select-all"],["sa","Short & calc"]]);
- seg($("#ssel"),"s",[["all","All"],["quiz","Past quizzes"],["new","New only"]]);
+ seg($("#ssel"),"s",[["all","All"],["quiz","Past quizzes"],["new","New only"],["sgd","Sync/async SGD"]]);
  seg($("#wsel"),"w",[["all","Any"],["new","Not seen yet"],["miss","My misses"]]);
  seg($("#nsel"),"n",[[10,"10"],[20,"20"],[40,"40"],[999,"All"]]);
  const n=pool().length,k=Math.min(n,cfg.n);
@@ -681,7 +727,7 @@ function render(){
 function draw(){
  const st=R.st,q=st.q,c=$("#qc");
  let body="";
- const meta=`<div class="meta"><span class="rd" style="background:${LC[q.l]}">L${q.l}</span><span class="tag ${q.src!=="New"?"quiz":""}">${q.src==="New"?"New":q.src}</span><span>${TN[q.t]}${q.t==="multi"?" · select ALL that apply":""}</span></div>`;
+ const meta=`<div class="meta"><span class="rd" style="background:${LC[q.l]}">L${q.l}</span><span class="tag ${isQ(q)?"quiz":""}">${q.src}</span>${q.tag?`<span class="tag" style="border-color:var(--coral);color:var(--coral)">${q.tag}</span>`:""}<span>${TN[q.t]}${q.t==="multi"?" · select ALL that apply":""}</span></div>`;
  if(q.t==="mcq"||q.t==="multi"){
   const ans=new Set(q.a);
   body=`<div class="opts">`+st.order.map((oi,k)=>{let cl="opt"+(q.t==="multi"?" multi":"");
