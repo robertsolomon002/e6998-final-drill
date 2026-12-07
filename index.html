@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Final Drill">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00463c">
+<title>Final Drill L1–L3</title>
+<meta name="claude:search" content="A phone-friendly study drill for an LLM systems course final, covering lectures 1 to 3. You pick lectures and question types, then answer multiple-choice, select-all, ordering, calculation and short-answer questions with hints, explanations and slide references. Styled like a subway line map with coloured line roundels; tracks misses so you can redo them.">
+<style>
+/*
+VOICE: calm, quick, study-on-the-train; no fluff, big tap targets.
+IDEA: a subway line map: each lecture is a line with its own roundel; a session is a ride with stops.
+PICTURE: the working drill card itself, with a progress "track" of stop dots across the top.
+COLOUR and TYPE: deep transit green ground, white card, lime-white signal, coral for misses; Inter Tight + Inter.
+LAYOUT: single column, max 640px, thumb-reachable buttons pinned at the bottom of the card.
+*/
+:root{color-scheme:light dark;
+--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--bg:light-dark(#f3f6f1,#0b1714);--card:light-dark(#ffffff,#13241f);--ink:light-dark(#10201c,#e9f2ee);--mute:light-dark(#5b6b66,#9fb3ab);--line:light-dark(#dde5e0,#24372f);
+--ok:light-dark(#0f7a4a,#5fd39a);--okbg:light-dark(#e3f5ea,#123425);--bad:light-dark(#c2412f,#ff8a76);--badbg:light-dark(#fde9e5,#3a1d17);
+--L1:#e2a400;--L2:#2f6fd6;--L3:#c2399a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.tt{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+.top{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 18px 22px}
+.top h1{margin:0;font-size:30px;line-height:1.05;font-weight:700}
+.top p{margin:6px 0 0;color:var(--lime);font-size:15px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.lab{font-size:13px;color:var(--mute);margin:0 0 8px}
+.lines{display:grid;gap:10px}
+.line{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.line[aria-pressed=true]{border-color:var(--ink)}
+.line[aria-pressed=false]{opacity:.5}
+.rd{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Inter Tight",Inter,sans-serif}
+.line b{display:block;font-size:16px}.line small{color:var(--mute);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.btn,.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn{border-radius:12px;font-weight:600}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.btn.big{width:100%;min-height:52px;font-size:17px}
+.btn:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--L2);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{padding:10px 4px;border-radius:12px;background:var(--bg)}
+.stats b{display:block;font:700 22px "Inter Tight",Inter,sans-serif}
+.stats small{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.track{display:flex;gap:3px;margin:0 0 14px}
+.track i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.track i.ok{background:var(--ok)}.track i.bad{background:var(--coral)}.track i.cur{background:var(--ink)}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:10px}
+.meta .rd{width:28px;height:28px;font-size:12px}
+.tag{padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag.quiz{background:var(--lime);color:#173d10;border-color:transparent}
+.qt{font-size:17px;line-height:1.5;margin:0 0 14px}
+.qt table,.cm{border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto;max-width:100%}
+.cm th,.cm td{border:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+.cm th{background:var(--bg);font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer;min-height:48px}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--mute);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opt.multi .k{border-radius:5px}
+.opt.sel{border-color:var(--ink)}.opt.sel .k{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.part{padding:10px 0;border-top:1px solid var(--line)}.part:first-child{border-top:0}
+.part label{display:block;font-size:15px;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:inherit}
+textarea{min-height:110px;resize:vertical}
+input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:var(--bad);background:var(--badbg)}
+.fix{font-size:14px;margin-top:4px;color:var(--ok)}
+.tf{display:flex;gap:8px}.tf button{flex:1}
+.seqbox{min-height:52px;border:1.5px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.seqbox .chip{text-align:left;border-radius:10px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.chip.used{opacity:.25}
+.hint{background:light-dark(#fff7d6,#2c2610);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:15px}
+.res{border-radius:12px;padding:12px;margin-top:14px;font-size:15px}
+.res.ok{background:var(--okbg)}.res.bad{background:var(--badbg)}.res.neu{background:var(--bg)}
+.res h3{margin:0 0 6px;font-size:16px}
+.res .ma{margin:0 0 8px;font-weight:600}
+.res .sl{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts .btn{flex:1 1 30%}
+.hide{display:none!important}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 24px}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+@media (prefers-reduced-motion:no-preference){.card.in{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding:0">
+<h1 id="ttl">Final drill: lectures 1–3</h1>
+<p id="sub">COMS E6998 · past quiz questions + new ones · works offline from your home screen</p>
+</div></header>
+<main class="wrap">
+
+<section id="home">
+ <div class="card">
+  <p class="lab">Lines (tap to include)</p>
+  <div class="lines" id="lines"></div>
+ </div>
+ <div class="card">
+  <p class="lab">Question type</p>
+  <div class="seg" id="tsel"></div>
+  <p class="lab" style="margin-top:14px">Source</p>
+  <div class="seg" id="ssel"></div>
+  <p class="lab" style="margin-top:14px">Which questions</p>
+  <div class="seg" id="wsel"></div>
+  <p class="lab" style="margin-top:14px">How many</p>
+  <div class="seg" id="nsel"></div>
+ </div>
+ <button class="btn pri big" id="go">Start</button>
+ <div class="card" style="margin-top:14px">
+  <p class="lab">Your progress (saved on this phone)</p>
+  <div class="stats" id="stats"></div>
+  <div id="perl" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:6px"><span class="sp"></span><button class="lnk" id="reset">Reset progress</button></div>
+ </div>
+ <p class="foot">Slide numbers are the printed bottom-right numbers (L1 = PDF page + 3 after slide 22).</p>
+</section>
+
+<section id="quiz" class="hide">
+ <div class="row" style="margin-bottom:10px"><button class="lnk" id="quit">← End ride</button><span class="sp"></span><span id="cnt" class="lab" style="margin:0"></span></div>
+ <div class="track" id="track"></div>
+ <div class="card in" id="qc"></div>
+</section>
+
+<section id="done" class="hide">
+ <div class="card" id="dc"></div>
+</section>
+
+<div id="confirm" class="card hide" style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:600px;margin:auto;box-shadow:0 10px 40px #0005;z-index:9">
+ <p style="margin:0 0 12px">Reset all saved progress?</p>
+ <div class="acts"><button class="btn" id="cno">Cancel</button><button class="btn pri" id="cyes" style="background:var(--coral);border-color:var(--coral)">Reset</button></div>
+</div>
+
+<script>
+const Q=[];
+// LECTURE 1
+Q.push(
+// ---------- Quiz 1 originals ----------
+{l:1,src:"Quiz 1 Q1",t:"mcq",q:"A linear regression of sales (Y) on advertising budget (X) reports R² = 0.6 and TSS = 0.9. Which statement is true?",
+o:["Variability explained by the regression is 0.36","Variability inherent in the data before regression is 0.45","Variability in sales NOT explained by the model is 0.36","Proportion of variability in Y explained by X is 0.54"],a:[2],
+h:"R² = 1 − RSS/TSS, so RSS = (1 − R²)·TSS.",
+e:"RSS (unexplained) = (1 − 0.6)·0.9 = 0.36. Explained = R²·TSS = 0.54 (an amount, not a proportion). Variability before regression = TSS = 0.9. Proportion explained = R² = 0.6.",s:"L1 slide 45–46 (regression/MSE)"},
+
+{l:1,src:"Quiz 1 Q2",t:"order",q:"Put the ML model lifecycle steps in order, first step first.",
+o:["Data preprocessing","Model training","Model deployment","Monitoring","Retraining"],
+h:"You can't monitor something that isn't deployed, and retraining is triggered by what monitoring finds.",
+e:"Data preprocessing → Model training → Model deployment → Monitoring → Retraining.",s:"L1 slide 42 (AI model training lifecycle)"},
+
+{l:1,src:"Quiz 1 Q3",t:"fill",q:"Radioactive-water test on 1000 samples (positive = contaminated).<table class='cm'><tr><th></th><th>Truly present</th><th>Truly absent</th></tr><tr><th>Test: present</th><td>100</td><td>300</td></tr><tr><th>Test: absent</th><td>250</td><td>350</td></tr></table>Round to 2 decimals.",
+p:[{k:"Samples classified correctly",a:"450",n:450},{k:"% chance a sample called NOT contaminated is actually contaminated",a:"41.67",n:41.67},{k:"% chance a sample called contaminated is actually contaminated",a:"25",n:25},{k:"F1 score (decimal)",a:"0.27",n:0.27}],
+h:"TP=100, FP=300, FN=250, TN=350. Part 2 is FN/(FN+TN). Part 3 is precision.",
+e:"Correct = TP+TN = 450. FN/(FN+TN) = 250/600 = 41.67%. Precision = 100/400 = 25%. Recall = 100/350 = 0.2857. F1 = 2PR/(P+R) = 2(0.25)(0.2857)/0.5357 = 0.27.",s:"L1 slides 56–57"},
+
+{l:1,src:"Quiz 1 Q4",t:"multi",q:"Cloud training table (Wall time in s, Cost to train in $):<table class='cm'><tr><th>Platform / GPU</th><th>Wall</th><th>Cost</th></tr><tr><td>Colab K80</td><td>31.17</td><td>0.000</td></tr><tr><td>GCP P100</td><td>5.32</td><td>0.044</td></tr><tr><td>GCP K80</td><td>18.13</td><td>0.060</td></tr><tr><td>GCP V100</td><td>3.83</td><td>0.052</td></tr><tr><td>GCP P4</td><td>10.28</td><td>0.057</td></tr><tr><td>GCP V100×2</td><td>3.63</td><td>0.095</td></tr><tr><td>GCP V100×4</td><td>3.38</td><td>0.172</td></tr><tr><td>AWS K80</td><td>20.90</td><td>0.098</td></tr><tr><td>AWS K80×8</td><td>16.12</td><td>0.631</td></tr><tr><td>AWS V100</td><td>3.85</td><td>0.067</td></tr><tr><td>AWS V100×4</td><td>2.97</td><td>0.200</td></tr><tr><td>vast.ai 1070Ti</td><td>7.23</td><td>0.008</td></tr><tr><td>Paperspace M4000</td><td>8.30</td><td>0.071</td></tr></table>Select ALL observations consistent with the table.",
+o:["For training time under 25 s, the most cost-effective GPU is K80 on GCP","Wall-clock time differs across platforms for the same GPU configuration","K80 and V100 training is costlier on AWS EC2 than on GCP","K80 and V100 training is less costly on AWS EC2 than on GCP"],a:[1,2],
+h:"Compare GCP K80 vs AWS K80, and GCP V100 vs AWS V100, on both columns. For (A), look for anything under 25 s that is cheaper than $0.060.",
+e:"B: K80 is 18.13 s on GCP vs 20.90 s on AWS. C: AWS K80 $0.098 > GCP $0.060, AWS V100 $0.067 > GCP $0.052. A is false: vast.ai ($0.008) and GCP P100 ($0.044) are both under 25 s and cheaper.",s:"L1 Quiz 1 table (cloud cost)"},
+
+{l:1,src:"Quiz 1 Q5",t:"multi",q:"Select ALL that are true about bias and variance.",
+o:["High bias can be lowered by training with a large amount of data","Bias is error caused by simplistic assumptions in the model","When variance is high, increasing model capacity alone will reduce variance","Training a complex model with a large amount of training data should help reduce variance"],a:[1,3],
+h:"More data fixes variance, not bias. More capacity fixes bias, not variance.",
+e:"Bias = simplistic assumptions (underfitting); fix with more complexity, more data won't help. High variance = overfitting; fix with more data or regularization. More capacity makes variance worse.",s:"L1 slides 50–51"},
+
+{l:1,src:"Quiz 1 Q6",t:"order",q:"Order these synchronous SGD variants (P learners, 1<K<P) by INCREASING training time for the same number of epochs.",
+o:["K-batch sync","K-sync","Fully-sync"],
+h:"Fully-sync waits for everyone (stragglers). K-sync waits for K learners. K-batch sync waits for K minibatches from anyone, so fast learners can contribute more than one.",
+e:"K-batch sync < K-sync < Fully-sync. Waiting for fewer, and allowing fast learners to contribute multiple minibatches, cuts straggler wait.",s:"L1 slide 83"},
+
+{l:1,src:"Quiz 1 Q7",t:"order",q:"Order these asynchronous SGD variants (P learners, 1<K<P) by INCREASING training time for the same number of epochs.",
+o:["Async","K-batch async","K-async"],
+h:"Plain Async never waits. Between the K variants, the 'batch' version is faster because any learner can supply the K minibatches.",
+e:"Async < K-batch async < K-async.",s:"L1 slide 86"},
+
+{l:1,src:"Quiz 1 Q8",t:"fill",q:"True or False? P learners, 1 ≤ K ≤ P. Algorithms: Sync, K-sync, K-batch sync, Async, K-async, K-batch async.",
+p:[{k:"When K=P, K-batch sync is the same as Sync",a:"False",c:["True","False"]},{k:"When K=P, K-sync is the same as K-batch sync",a:"False",c:["True","False"]},{k:"When K=P, K-batch async is the same as Async",a:"False",c:["True","False"]},{k:"When K=1, K-batch async and K-async both behave the same as Async",a:"True",c:["True","False"]},{k:"When K>1, stale gradients can happen in both K-batch sync and K-batch async",a:"False",c:["True","False"]}],
+h:"K-sync with K=P is Sync. K-batch sync with K=P is NOT (P minibatches may come from fewer learners). Async variants collapse to Async at K=1, not K=P. Sync variants cancel stragglers, so no staleness.",
+e:"Only statement 4 is true. K-sync (not K-batch sync) equals Sync at K=P. Async-family collapses to Async at K=1. Sync variants cancel/restart stragglers, so K-batch sync has no stale gradients.",s:"L1 slides 83, 86"},
+
+{l:1,src:"Quiz 1 Q9",t:"fill",q:"Async SGD with a parameter server (PS). PS starts at version 100. Workers computed gradients at: W1→W98, W2→W99, W3→W97, W4→W100. Timeline of arrivals at the PS: W1 (→101), W2 (→102), W3 (→103), W4 (→104), W2 again (→105), W1 again (→106).<br>Update 1 is W101 = W100 − α·grad(W98), staleness 2.<br>Staleness = PS version at update − version gradient was computed on.",
+p:[{k:"Update 2: W102 = W101 − α·grad(?)",a:"W99",x:["w99","99"]},{k:"Update 2 staleness",a:"2",n:2},{k:"Update 3 staleness (W103 = W102 − α·grad(W97))",a:"5",n:5},{k:"Update 4 staleness (W104 = W103 − α·grad(W100))",a:"3",n:3},{k:"Update 5: grad(?)",a:"W102",x:["w102","102"]},{k:"Update 5 staleness",a:"2",n:2},{k:"Update 6: grad(?)",a:"W101",x:["w101","101"]},{k:"Update 6 staleness",a:"4",n:4},{k:"Max staleness",a:"5",n:5},{k:"Min staleness",a:"2",n:2},{k:"Mean staleness",a:"3",n:3}],
+h:"The 'current' PS version is the one just BEFORE the update (e.g. W102 when producing W103). After a worker pushes, it pulls the newest version and computes its next gradient on that.",
+e:"Stalenesses: 101−99=2, 102−97=5, 103−100=3, 104−102=2, 105−101=4 (plus the first, 2). Six values: 2,2,5,3,2,4 → max 5, min 2, mean 18/6 = 3.",s:"L1 slides 84–85"},
+
+{l:1,src:"Quiz 1 Q10",t:"fill",q:"Data-parallel sync SGD. Each server has 8 P100 GPUs, batch 64 per GPU, dataset 131072 images. Per-iteration time by #servers:<table class='cm'><tr><th>Servers</th><td>1</td><td>2</td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td></tr><tr><th>s/iter</th><td>0.30</td><td>0.32</td><td>0.33</td><td>0.35</td><td>0.36</td><td>0.37</td><td>0.39</td><td>0.41</td><td>0.43</td></tr></table>Scaling efficiency = T(1 server)/T(N servers). Round to 2 decimals.",
+p:[{k:"Per-epoch time (s) with 256 GPUs",a:"2.96",n:2.96},{k:"Throughput (img/s) with 256 GPUs",a:"44281.08",n:44281.08,tol:1},{k:"Per-epoch time (s) with 1024 GPUs",a:"0.82",n:0.82},{k:"Throughput (img/s) with 1024 GPUs",a:"159843.90",n:159843.9,tol:1},{k:"Up to 256 GPUs, scaling efficiency > 85%",a:"False",c:["True","False"]},{k:"Scaling efficiency < 75% with 1024 GPUs",a:"True",c:["True","False"]}],
+h:"256 GPUs = 32 servers (0.37 s). 1024 GPUs = 128 servers (0.41 s). Global batch = 64 × #GPUs. Iterations per epoch = 131072 / global batch.",
+e:"256 GPUs: batch 16384, 8 iters × 0.37 = 2.96 s; 16384/0.37 = 44281.08 img/s; eff = 0.30/0.37 = 81% (<85%). 1024 GPUs: batch 65536, 2 iters × 0.41 = 0.82 s; 65536/0.41 = 159843.90; eff = 0.30/0.41 = 73% (<75%).",s:"L1 slides 72, 99–100"},
+
+{l:1,src:"Quiz 1 Q11",t:"multi",q:"Learners alternate rounds: one round parameter server (single reducer), next round ring all-reduce. N = #parameters, P = #learners. Select ALL true statements about communication cost.",
+o:["Average cost is proportional to N(P−1)(1+1/P)","Cost becomes practically independent of P for very large P","Cost is linear in P even though ring all-reduce is used in alternate rounds","Using only ring all-reduce instead would scale better with P"],a:[0,2,3],
+h:"PS round: 2N(P−1). Ring round: 2N(P−1)/P. Average the two.",
+e:"Average = [2N(P−1) + 2N(P−1)/P]/2 = N(P−1)(1+1/P). The PS term is linear in P, so the total stays linear. Pure ring all-reduce ≈ 2N regardless of P, so it scales better.",s:"L1 slide 97"},
+
+{l:1,src:"Quiz 1 Q12",t:"fill",q:"Large-minibatch ImageNet runs (8 P100 GPUs per server; minibatch = kn with k per GPU = 32; LR scaled linearly). Baseline kn=256, η=0.1. Match each chart to #servers (choices 8, 64, 128, 256):<br>A: kn=2k, η=0.8, err 23.49%<br>B: kn=32k, η=12.8, err 27.55%<br>C: kn=16k, η=6.4, err 24.79%<br>D: kn=64k, η=25.6, err 33.96%",
+p:[{k:"Chart A servers",a:"8",n:8},{k:"Chart B servers",a:"128",n:128},{k:"Chart C servers",a:"64",n:64},{k:"Chart D servers",a:"256",n:256}],
+h:"kn=256 is 8 GPUs, so k=32. #GPUs = kn/32, #servers = #GPUs/8.",
+e:"A: 2048/32 = 64 GPUs = 8 servers. C: 16384/32 = 512 GPUs = 64 servers. B: 32768/32 = 1024 GPUs = 128. D: 65536/32 = 2048 GPUs = 256. Note error grows once batch gets very large.",s:"L1 slides 66, 101 (Goyal et al.)"},
+
+{l:1,src:"Quiz 3 Q13",t:"mcq",q:"Which tool primarily operates in the Orchestration Layer (Layer 2) of the GenAI Cloud Stack?",
+o:["LangChain","Kubernetes","Hugging Face","MLflow"],a:[1],
+h:"Layer 2 is about scheduling containers/jobs on hardware, not app logic.",
+e:"L2 orchestration = Kubernetes, Slurm, GPU Operator. LangChain is app orchestration (L7), Hugging Face is fine-tuning/model hub (L5), MLflow is observability (L8).",s:"L1 slide 41 (GenAI on Cloud Stack)"},
+
+// ---------- New: ML systems & cloud ----------
+{l:1,src:"New",t:"mcq",q:"According to the lecture, roughly what fraction of their time do many data-driven organizations spend on data preparation?",
+o:["20%","40%","60%","80%"],a:[3],h:"It's described as a 'major bottleneck'.",e:"About 80% of time goes to data preparation; DataOps tools aim to cope with volume, velocity and variety of data.",s:"L1 slide 35"},
+{l:1,src:"New",t:"multi",q:"Select ALL constituents of an ML system named in the lecture.",
+o:["Infrastructure (hardware)","Software platform","Algorithm(s)/model","Data","Marketing team"],a:[0,1,2,3],h:"Four boxes under 'Machine Learning System'.",e:"Hardware/infrastructure, software platform, algorithm(s)/model, and data.",s:"L1 slide 32"},
+{l:1,src:"New",t:"short",q:"Give two reasons the lecture gives for why we study ML SYSTEMS rather than just algorithms.",
+a:"Algorithms run on real, possibly faulty hardware in production; theoretical performance is far from observed performance; we need to characterize end-to-end performance of the whole system, not just the algorithm.",h:"Think 'real hardware' and 'theory vs reality'.",e:"Any two of: faulty real hardware in production, theory ≠ observed performance, holistic end-to-end characterization.",s:"L1 slide 31"},
+{l:1,src:"New",t:"mcq",q:"In the GenAI cloud stack, which layer holds vLLM, Triton and KServe?",
+o:["Layer 2 orchestration","Layer 5 fine-tuning","Layer 6 serving","Layer 7 app orchestration"],a:[2],h:"These tools answer inference requests.",e:"L6 serving: vLLM, Triton, KServe. L5 fine-tuning: HF, PEFT, Unsloth. L7: LangChain, LlamaIndex. L8: MLflow.",s:"L1 slide 41"},
+{l:1,src:"New",t:"multi",q:"Select ALL that are ML-specific testing types mentioned (beyond traditional software testing).",
+o:["Data testing","Infrastructure testing","Model testing","Production testing","Font testing"],a:[0,1,2,3],h:"Four kinds listed beside DevOps principles.",e:"Data, infrastructure, model and production testing. Also: CI/CD, predictability ('a model may be unexplainable but an API cannot be unpredictable'), reproducibility.",s:"L1 slide 36"},
+{l:1,src:"New",t:"mcq",q:"Which list correctly gives cloud OFFERING models (not deployment models)?",
+o:["Public, private, hybrid","IaaS, PaaS, SaaS, MLaaS","Bare metal, VM, container","CPU, GPU, TPU"],a:[1],h:"Deployment = where it runs. Offering = what you rent.",e:"Offering models: IaaS, PaaS, SaaS, MLaaS. Deployment models: public, private, hybrid.",s:"L1 slide 38"},
+
+// ---------- Overfitting, bias/variance, regularization ----------
+{l:1,src:"New",t:"mcq",q:"A model has training error 2% and test error 25%. What is most likely going on, and what helps?",
+o:["High bias; add model complexity","High variance; add training data or regularization","High bias; add training data","Low variance; remove regularization"],a:[1],h:"Train error ≪ test error is the 'generalization gap'.",e:"Overfitting = low bias, high variance. More data or regularization (L1/L2, dropout, noise injection) reduces variance.",s:"L1 slides 47, 50–51"},
+{l:1,src:"New",t:"mcq",q:"As the regularization strength λ increases, what happens?",
+o:["Bias ↓, variance ↑","Bias ↑, variance ↓","Both ↓","Both ↑"],a:[1],h:"λ pushes the model toward simpler.",e:"Larger λ → simpler model → bias up, variance down. Choosing λ trades these off (U-shaped test error).",s:"L1 slides 53–54"},
+{l:1,src:"New",t:"mcq",q:"Which regularizer tends to produce sparse weights (many exactly zero)?",
+o:["L2 (ridge)","L1 (LASSO)","Dropout","Batch norm"],a:[1],h:"The diamond-shaped constraint region.",e:"L1/LASSO drives some weights to exactly zero. L2/ridge shrinks weights smoothly toward zero.",s:"L1 slide 53"},
+{l:1,src:"New",t:"short",q:"Define underfitting and overfitting in one line each.",
+a:"Underfitting: model too simple to capture the pattern in training data → poor on both train and test. Overfitting: model does well on training data but fails to generalize to unseen (test) data.",h:"One is bad on training data too.",e:"Underfit = high bias. Overfit = high variance.",s:"L1 slide 47"},
+{l:1,src:"New",t:"multi",q:"Select ALL regularization techniques listed in the lecture.",
+o:["L2 / L1 norm weight decay","Noise injection","Dropout","Increasing the learning rate"],a:[0,1,2],h:"'Parameter norm penalties' plus two others.",e:"L2 and L1 weight decay, noise injection, dropout.",s:"L1 slide 52"},
+
+// ---------- Metrics ----------
+{l:1,src:"New",t:"fill",q:"Classifier results: TP = 80, FP = 20, FN = 40, TN = 860. Round to 2 decimals.",
+p:[{k:"Precision",a:"0.80",n:0.8},{k:"Recall (sensitivity)",a:"0.67",n:0.67},{k:"F1",a:"0.73",n:0.73},{k:"Accuracy",a:"0.94",n:0.94},{k:"Specificity",a:"0.98",n:0.98}],
+h:"Precision = TP/(TP+FP). Recall = TP/(TP+FN). Specificity = TN/(TN+FP).",
+e:"P = 80/100 = 0.80. R = 80/120 = 0.667. F1 = 2(0.8)(0.667)/1.467 = 0.727. Acc = 940/1000 = 0.94. Spec = 860/880 = 0.977.",s:"L1 slides 56–57"},
+{l:1,src:"New",t:"fill",q:"Precision = 0.5, Recall = 0.8. Compute Fβ for β = 2 (round to 2 decimals). Fβ = (1+β²)PR / (β²P + R).",
+p:[{k:"F2",a:"0.71",n:0.71}],h:"β² = 4. Numerator 5 × 0.4.",e:"F2 = 5(0.5)(0.8)/(4·0.5 + 0.8) = 2/2.8 = 0.714. β > 1 weights recall more, so F2 is pulled toward the higher recall.",s:"L1 slide 57"},
+{l:1,src:"New",t:"mcq",q:"In Fβ, what does β = 2 mean?",
+o:["Precision is twice as important as recall","Recall is considered β times as important as precision","It is the arithmetic mean of P and R","It ignores false negatives"],a:[1],h:"β=1 gives F1.",e:"Recall is considered β times as important as precision; β = 1 gives F1, the harmonic mean.",s:"L1 slide 57"},
+{l:1,src:"New",t:"fill",q:"Sensitivity = 0.70, specificity = 0.90. Give balanced accuracy and false positive rate.",
+p:[{k:"Balanced accuracy",a:"0.80",n:0.8},{k:"False positive rate",a:"0.10",n:0.1}],h:"BalAcc = (Sens + Spec)/2. FPR = 1 − Spec.",e:"(0.70+0.90)/2 = 0.80. FPR = 0.10.",s:"L1 slide 56"},
+{l:1,src:"New",t:"mcq",q:"An ROC curve plots…",
+o:["Precision vs recall","True positive rate vs false positive rate at different thresholds","Accuracy vs epochs","Loss vs learning rate"],a:[1],h:"Recall is on the y-axis.",e:"ROC = TPR (recall) vs FPR across thresholds.",s:"L1 slide 58"},
+{l:1,src:"New",t:"mcq",q:"False discovery rate equals…",
+o:["1 − Recall","1 − Precision","1 − Specificity","FN/(FN+TN)"],a:[1],h:"Of everything flagged positive, what fraction was wrong?",e:"FDR = FP/(TP+FP) = 1 − precision. FPR = 1 − specificity.",s:"L1 slide 56"},
+{l:1,src:"New",t:"multi",q:"Which are SYSTEM performance metrics (not algorithmic)?",
+o:["Training time","Inference time","Training cost","Memory requirement","F1 score"],a:[0,1,2,3],h:"Algorithmic = accuracy, precision, recall, F1, ROC.",e:"System: training time, inference time, training cost, memory, training efficiency.",s:"L1 slide 55"},
+
+// ---------- DL training, hyperparameters, batch size ----------
+{l:1,src:"New",t:"mcq",q:"Why does a very large batch size often hurt generalization?",
+o:["It cannot fit in GPU memory","It tends to land in sharp minima; small-batch noise acts as implicit regularization toward flat minima","It forces a smaller learning rate","It removes the need for backprop"],a:[1],h:"Sharp vs flat minima.",e:"Large batches converge to sharp minima that generalize worse. Small-batch gradient noise helps escape sharp minima.",s:"L1 slide 66"},
+{l:1,src:"New",t:"mcq",q:"Noise scale in SGD is g ≈ εN/B (ε = LR, N = dataset size, B = batch). Doubling B has roughly the same effect as…",
+o:["Doubling the learning rate","Halving the learning rate","Doubling the dataset","No change"],a:[1],h:"g depends on ε/B.",e:"Increasing batch size ≈ decreasing learning rate; same test accuracy with fewer parameter updates (Smith et al. 2017).",s:"L1 slide 119"},
+{l:1,src:"New",t:"fill",q:"Linear scaling rule: base LR 0.1 at batch 256. What LR for batch 8192?",
+p:[{k:"Learning rate",a:"3.2",n:3.2}],h:"Scale LR by the same factor as the batch.",e:"8192/256 = 32 → 0.1 × 32 = 3.2 (with warmup, as in Goyal et al.).",s:"L1 slides 66, 101"},
+{l:1,src:"New",t:"multi",q:"Select ALL items listed as DL hyperparameters.",
+o:["Number of hidden layers/units","Activation function","Weight initializer","Learning rate","Batch size","Momentum","Optimizer"],a:[0,1,2,3,4,5,6],h:"All of these were on the slide.",e:"All seven are hyperparameters.",s:"L1 slide 64"},
+{l:1,src:"New",t:"short",q:"List the four steps of one DL training iteration.",
+a:"Forward pass (compute activations/output), loss calculation, backward pass (backprop gradients), weight update (gradient descent).",h:"Forward, ?, backward, ?",e:"Forward → loss → backward → update.",s:"L1 slides 61–62"},
+{l:1,src:"New",t:"mcq",q:"Batch normalization was motivated by reducing…",
+o:["Vanishing gradients in RNNs","Internal covariate shift","Communication overhead","Overfitting only"],a:[1],h:"Change in the distribution of layer inputs as parameters change.",e:"BN normalizes each layer's inputs per mini-batch to reduce internal covariate shift; allows larger LRs, faster convergence, better generalization.",s:"L1 slide 121"},
+{l:1,src:"New",t:"mcq",q:"What does using FP16 instead of FP32 typically do?",
+o:["Greatly hurts accuracy","Reduces training time and allows larger batches/models without significantly hurting accuracy","Doubles memory use","Only works on CPUs"],a:[1],h:"Half the bytes per number.",e:"FP16 cuts training time and memory, enabling larger batches/models with little accuracy loss.",s:"L1 slide 67"},
+
+// ---------- Parallelism ----------
+{l:1,src:"New",t:"mcq",q:"Data parallelism vs model parallelism: which is correct?",
+o:["Data: split model; Model: split data","Data: replicate model, shard data; Model: split model across learners","Both replicate the model","Both shard the model"],a:[1],h:"Name says what gets split.",e:"Data parallel replicates the model and shards data (sync weights/gradients). Model parallel splits layers/ops across learners.",s:"L1 slides 74, 80"},
+{l:1,src:"New",t:"mcq",q:"Model parallelism benefits most for operations with…",
+o:["Light compute and dense global connectivity","Heavy compute and local connectivity","No compute","Many small batches"],a:[1],h:"You want little cross-learner traffic.",e:"Heavy compute + local connectivity → each machine does a lot of work with little network traffic.",s:"L1 slide 74"},
+{l:1,src:"New",t:"mcq",q:"In GPipe, why is memory a problem as micro-batches increase?",
+o:["Weights are copied per micro-batch","Activations from forward passes must be kept for all M micro-batches until their backward passes, so memory is O(M)","Gradients are never freed","It uses FP64"],a:[1],h:"What must be stored for backprop?",e:"GPipe splits the global batch into micro-batches to fill the pipeline, but stores activations for all M in flight → O(M) memory.",s:"L1 slide 75"},
+{l:1,src:"New",t:"mcq",q:"Which parallelism splits an individual layer (nn.Module) across devices?",
+o:["Data parallelism","Pipeline parallelism","Tensor parallelism","Optimizer state sharding"],a:[2],h:"Pipeline splits BETWEEN layers.",e:"Tensor parallelism splits within a layer. Pipeline splits the layer sequence into stages.",s:"L1 slide 78"},
+{l:1,src:"New",t:"short",q:"What is optimizer state sharding?",
+a:"Instead of replicating the full optimizer state on every GPU, a single copy is partitioned (sharded) across the data-parallel ranks with no redundancy.",h:"Adam keeps extra state per parameter. Who holds it?",e:"Saves memory: each data-parallel rank stores only its shard of the optimizer state.",s:"L1 slide 79"},
+{l:1,src:"New",t:"fill",q:"An 8-GPU instance uses 4-way data parallelism and 2-way pipeline parallelism. How many GPUs hold each model replica, and how many replicas are there?",
+p:[{k:"GPUs per replica",a:"2",n:2},{k:"Number of replicas",a:"4",n:4}],h:"Pipeline degree = GPUs per replica.",e:"Each replica (PP_GROUP) spans 2 GPUs; 4 replicas form the data-parallel groups.",s:"L1 slide 77"},
+{l:1,src:"New",t:"mcq",q:"Ideal pipelining speedup equals…",
+o:["Number of micro-batches","Number of pipeline stages","Number of GPUs squared","1 − bubble fraction"],a:[1],h:"Stage time = total time / stages.",e:"Ideal speedup = # pipeline stages; never reached because of bubbles (idle stages).",s:"L1 slide 125"},
+
+// ---------- Sync/async SGD ----------
+{l:1,src:"New",t:"mcq",q:"What is the straggler problem in synchronous SGD?",
+o:["Gradients are stale","The PS must wait for the slowest learner, which kills the speedup","Learners overwrite each other","Too much memory per GPU"],a:[1],h:"Randomness in compute and communication time.",e:"Sync PS waits for all learners; slow ones dominate iteration time.",s:"L1 slide 82"},
+{l:1,src:"New",t:"mcq",q:"Key difference between K-sync SGD and K-async SGD?",
+o:["K-sync waits for K learners and cancels the rest; K-async waits for K but does NOT cancel, so later gradients may be stale","K-async waits for all learners","K-sync never waits","They are identical"],a:[0],h:"Cancel vs don't cancel.",e:"Sync variants cancel stragglers (no staleness). Async variants let them finish, so their gradients can be stale.",s:"L1 slides 83, 86"},
+{l:1,src:"New",t:"mcq",q:"Compared to Sync-SGD (same LR), Async-SGD error vs wall-clock time shows…",
+o:["Slower decay, lower floor","Faster decay but a higher error floor","Identical curves","No convergence"],a:[1],h:"Stale gradients cost final accuracy.",e:"Async decays faster in time but plateaus at a higher error (Dutta et al. 2018).",s:"L1 slide 87"},
+{l:1,src:"New",t:"mcq",q:"K-batch sync vs K-sync: what changes?",
+o:["Convergence improves, runtime same","Runtime per iteration drops, error convergence is the same","Both get worse","K-batch sync introduces staleness"],a:[1],h:"Same math, less waiting.",e:"K-batch variants have the same error convergence as their K counterparts but lower runtime.",s:"L1 slides 83, 86"},
+{l:1,src:"New",t:"fill",q:"PS is at version 120 when a gradient computed on W115 arrives. Next, a gradient computed on W119 arrives.",
+p:[{k:"Staleness of first update",a:"5",n:5},{k:"Staleness of second update",a:"2",n:2}],h:"After the first update the PS is at 121.",e:"120 − 115 = 5. Then PS = 121, so 121 − 119 = 2.",s:"L1 slide 85"},
+{l:1,src:"New",t:"multi",q:"Select ALL effects of stale gradients mentioned in lecture.",
+o:["Can make SGD unstable","Slow down convergence","Cause sub-optimal convergence vs Sync-SGD","Guarantee better accuracy"],a:[0,1,2],h:"All bad things.",e:"Unstable, slower, sub-optimal convergence.",s:"L1 slide 84"},
+
+// ---------- Communication ----------
+{l:1,src:"New",t:"fill",q:"N = 100M parameters, P = 5 learners. Give communication cost (in millions of values) for parameter server and for ring all-reduce (per process).",
+p:[{k:"PS total: 2N(P−1)",a:"800",n:800},{k:"Ring per process: 2N(P−1)/P",a:"160",n:160}],h:"Plug in P−1 = 4.",e:"PS = 2·100·4 = 800M. Ring = 800/5 = 160M. Ring → ~2N as P grows.",s:"L1 slide 97"},
+{l:1,src:"New",t:"fill",q:"Ring all-reduce on P = 8 GPUs. How many steps in scatter-reduce, allgather, and total?",
+p:[{k:"Scatter-reduce steps",a:"7",n:7},{k:"Allgather steps",a:"7",n:7},{k:"Total",a:"14",n:14}],h:"Each phase takes P−1 steps.",e:"P−1 = 7 per phase, 2(P−1) = 14 total.",s:"L1 slides 91–96"},
+{l:1,src:"New",t:"mcq",q:"In ring all-reduce, what does each GPU hold after the scatter-reduce phase?",
+o:["The full reduced result","One chunk of the final reduced result","Nothing","Only its own gradient"],a:[1],h:"Allgather then spreads the chunks.",e:"After scatter-reduce each GPU owns one fully-reduced chunk; allgather distributes all chunks so everyone has the full result.",s:"L1 slide 91"},
+{l:1,src:"New",t:"mcq",q:"Why is ring all-reduce more bandwidth-efficient than a single parameter server at scale?",
+o:["It is asynchronous","Its per-process cost 2N(P−1)/P is ~2N independent of P, while PS cost grows linearly in P","It sends fewer parameters","It needs no network"],a:[1],h:"(P−1)/P → 1.",e:"PS ∝ P; ring ≈ constant. Note both are synchronous.",s:"L1 slide 97"},
+{l:1,src:"New",t:"mcq",q:"How is all-reduce overlapped with backprop?",
+o:["Start reducing input-layer gradients first","Start all-reduce on output-layer gradients while inner-layer gradients are still being computed","Wait until all gradients finish","Skip reduction for early layers"],a:[1],h:"Backprop goes output → input.",e:"Output-layer gradients are ready first, so their all-reduce overlaps with remaining compute.",s:"L1 slide 98"},
+{l:1,src:"New",t:"mcq",q:"Which interconnect has the highest bandwidth and lowest latency in the lecture's table?",
+o:["10GigE","40GigE","InfiniBand EDR","NVLink"],a:[3],h:">400 Gb/s, 0.1–0.2 µs.",e:"NVLink >400 Gb/s, 0.1–0.2 µs. IB EDR 100 Gb/s, 1 µs. Ethernet 10/40 Gb/s, 4 µs.",s:"L1 slide 70"},
+{l:1,src:"New",t:"multi",q:"Select ALL collectives/primitives NCCL provides.",
+o:["all-gather","all-reduce","broadcast","reduce-scatter","point-to-point send/receive"],a:[0,1,2,3,4],h:"It's the full set.",e:"NCCL: all-gather, all-reduce, broadcast, reduce, reduce-scatter, plus point-to-point; topology-aware over PCIe/NVLink/InfiniBand.",s:"L1 slides 69, 107"},
+{l:1,src:"New",t:"short",q:"What is a 2-D torus all-reduce and why use it?",
+a:"GPUs are arranged in a grid with multiple rings in horizontal and vertical directions; reduce along one dimension, then the other. It shortens rings and uses more links in parallel, scaling better than a single big ring.",h:"Rows and columns.",e:"Used e.g. by Mikami et al. (3456 V100s).",s:"L1 slides 102–103"},
+
+// ---------- Scaling efficiency & benchmarking ----------
+{l:1,src:"New",t:"fill",q:"One iteration takes 0.50 s on 1 GPU and 0.625 s on 16 GPUs (weak scaling, fixed per-GPU batch).",
+p:[{k:"Scaling efficiency (%)",a:"80",n:80},{k:"Speedup (throughput) = n × efficiency",a:"12.8",n:12.8},{k:"Communication overhead (s)",a:"0.125",n:0.125}],h:"Eff = T(1)/T(n). Overhead = T(n) − T(1).",e:"0.5/0.625 = 0.80. 16 × 0.8 = 12.8×. Overhead = 0.125 s.",s:"L1 slides 99, 124"},
+{l:1,src:"New",t:"fill",q:"Per-GPU batch 32, 64 GPUs, 0.4 s per iteration, dataset 1,024,000 images.",
+p:[{k:"Global batch",a:"2048",n:2048},{k:"Throughput (img/s)",a:"5120",n:5120},{k:"Iterations per epoch",a:"500",n:500},{k:"Epoch time (s)",a:"200",n:200}],h:"Global = per-GPU × GPUs. Throughput = global batch / T_iter.",e:"2048; 2048/0.4 = 5120; 1,024,000/2048 = 500; 500 × 0.4 = 200 s.",s:"L1 slide 72"},
+{l:1,src:"New",t:"mcq",q:"Why is a high scaling efficiency alone not enough to claim a good distributed system?",
+o:["It ignores GPU cost","You can inflate it with huge batches, which may hurt or prevent convergence; it must be backed by good accuracy and end-to-end time","It is always 100%","It only applies to CPUs"],a:[1],h:"Big batch → less communication per sample.",e:"Any efficiency can be hit by increasing batch size and cutting comm overhead, but too-big batches converge to bad accuracy.",s:"L1 slide 100"},
+{l:1,src:"New",t:"mcq",q:"Benchmarking pitfall: using a SLOWER GPU when comparing distributed systems…",
+o:["Lowers scaling efficiency unfairly","Raises the compute-to-communication ratio and unfairly boosts scaling efficiency of an inferior system","Has no effect","Makes communication slower"],a:[1],h:"Compute dominates, hiding bad communication.",e:"Slower GPUs (or slower frameworks, or compute-heavy networks) hide poor communication algorithms/interconnects.",s:"L1 slides 123–124"},
+{l:1,src:"New",t:"mcq",q:"In the ImageNet/ResNet-50 at-scale table, who had the highest scaling efficiency?",
+o:["Goyal et al. (Facebook), ~90%","Cho et al. (IBM), 95%","Akiba et al., 80%","Jia et al., 87.9%"],a:[1],h:"IBM, Infiniband, 50 min.",e:"Cho et al. (IBM) 95%, 8K batch, 256 P100s, 50 min. Goyal et al. 8K batch, 256 P100s, 60 min, ~90%.",s:"L1 slide 101"},
+{l:1,src:"New",t:"mcq",q:"What is a TPU?",
+o:["A general-purpose GPU","An application-specific integrated circuit (ASIC) built to accelerate ML; each TensorCore has matrix-multiply units (MXUs)","A networking switch","A CPU instruction set"],a:[1],h:"Google's custom chip.",e:"TPU = ASIC for ML; pods connect many chips over a dedicated high-speed network. TensorCore: 4 MXUs + vector + scalar unit.",s:"L1 slide 104"},
+{l:1,src:"New",t:"mcq",q:"Scaling up vs scaling out:",
+o:["Up = more nodes; Out = bigger node","Up = more/faster GPUs in one node (e.g., DGX); Out = many nodes (distributed)","Both mean adding RAM","No difference"],a:[1],h:"Vertical vs horizontal.",e:"Scale-up: single node with more/faster GPUs (DGX-1 8×P100, DGX-2 16×V100). Scale-out: multiple nodes (e.g., Summit).",s:"L1 slides 68, 73"}
+);
+
+// LECTURE 2
+Q.push(
+// ---------- Quiz originals ----------
+{l:2,src:"Quiz 1 Q13",t:"multi",q:"Select ALL that are true about Seq2Seq models WITHOUT attention.",
+o:["Both the encoder and decoder maintain hidden states","The decoder gives different scores to different encoder hidden states","The context vector was a bottleneck because it was computationally expensive to compute","The context passed from encoder to decoder is the last hidden state of the encoder"],a:[0,3],
+h:"Scoring encoder hidden states is exactly what attention ADDS. The bottleneck was about information, not compute.",
+e:"Without attention, the encoder's last hidden state is the context; both sides keep hidden states. The context vector was a bottleneck because it compresses the whole input into one fixed vector, not because of compute cost.",s:"L2 slides 29–30"},
+{l:2,src:"Quiz 1 Q14",t:"multi",q:"Which are true about Transformers? Select ALL.",
+o:["Weight sharing occurs between different encoders in a transformer","Residuals are applied around attention layers to combat vanishing gradients","Transformers consist of a single encoder and a single decoder","Unlike RNNs, transformers process the entire input at once"],a:[1,3],
+h:"The original has a STACK of 6 encoders, each with its own weights.",
+e:"Residual connections help gradients flow; inputs are processed in parallel. Encoder layers do not share weights, and there are stacks (e.g., 6+6), not one each.",s:"L2 slides 33, 36, 65"},
+{l:2,src:"Quiz 1 Q15",t:"mcq",q:"In self-attention, given a word, its context is computed from neighboring words by…",
+o:["Selecting the highest word value","Selecting the lowest word value","Taking a weighted sum of the word values","Taking a simple average of the word values"],a:[2],
+h:"Attention 'more formally' is defined on the slide as a method for doing a…",
+e:"Attention = weighted sum of value vectors, with weights from softmax of query·key scores.",s:"L2 slide 14"},
+{l:2,src:"Quiz 1 Q16",t:"multi",q:"Select ALL that are true about multi-head attention mechanisms in Transformers.",
+o:["Self-attention is used only in the encoder","Encoder-decoder attention is used only in the decoder","Both self-attention and encoder-decoder attention are used in the encoder","Both self-attention and encoder-decoder attention are used in the decoder"],a:[1,3],
+h:"The decoder has masked self-attention AND cross-attention to the encoder output.",
+e:"Encoder: self-attention only. Decoder: masked self-attention + encoder-decoder attention. So self-attention is in both; enc-dec attention is decoder-only.",s:"L2 slide 35"},
+{l:2,src:"Quiz 1 Q17",t:"mcq",q:"True or False: BERT uses both self-attention layers and encoder-decoder attention.",o:["True","False"],a:[1],ns:1,
+h:"BERT is an encoder stack only.",e:"False. BERT = trained Transformer encoder stack, so only (bidirectional) self-attention.",s:"L2 slide 81"},
+{l:2,src:"Quiz 1 Q18",t:"mcq",q:"True or False: OpenAI GPT uses only masked self-attention layers and no encoder-decoder attention.",o:["True","False"],a:[0],ns:1,
+h:"It's a decoder stack with no encoder to attend to.",e:"True. 12 stacked decoder layers with masked self-attention only.",s:"L2 slide 90"},
+{l:2,src:"Quiz 1 Q19",t:"mcq",q:"True or False: ELMo uses a concatenation of jointly trained left-to-right and right-to-left LSTMs to generate contextualized embeddings.",o:["True","False"],a:[0],ns:1,
+h:"Bidirectional LSTM; the objective jointly maximizes forward and backward log-likelihood.",e:"True. ELMo groups (concatenates/weights) forward and backward LSTM hidden states into a task-specific embedding.",s:"L2 slides 9–12"},
+{l:2,src:"Quiz 1 Q20",t:"mcq",q:"Why is position encoding necessary in transformers?",
+o:["Attention weights are not normalized","Token order is lost without position encoding","Tokens vary in embedding dimension","Transformers have no activation functions"],a:[1],
+h:"Self-attention is a set operation.",e:"Self-attention is permutation invariant: 'cat sat on mat' and 'mat on sat cat' would look the same without position info.",s:"L2 slide 58"},
+{l:2,src:"Quiz 1 Q21",t:"mcq",q:"Layer normalization computes its statistics over…",
+o:["The components of a single token's embedding","All tokens in the batch","The vocabulary","The full dataset"],a:[0],
+h:"Unlike batch norm, it doesn't look across examples.",e:"LayerNorm: mean and std over the d dimensions of one token vector, then learnable gain γ and offset β.",s:"L2 slide 66"},
+{l:2,src:"Quiz 1 Q22",t:"mcq",q:"Primary architectural benefit of mixture-of-experts (MoE) over dense FFN layers?",
+o:["Every expert is activated for every input","Lower expressive capacity","MoE cannot be used with attention","Sparsity reduces inference compute"],a:[3],
+h:"Only a subset of parameters is active per input.",e:"Sparse activation: big total capacity, but only selected experts run per token, so compute is lower.",s:"L2 slides 68, 74"},
+{l:2,src:"Quiz 1 Q23",t:"mcq",q:"In an MoE transformer layer, how are experts typically selected during inference?",
+o:["Uniform random choice","A learned router","Sorting parameters by magnitude","Batch normalization"],a:[1],
+h:"A small network scores the experts.",e:"A learned router (gating network) picks the top expert(s) per token.",s:"L2 slide 72"},
+{l:2,src:"Quiz 1 Q24",t:"mcq",q:"How are token and position embeddings combined at the transformer input?",
+o:["Addition","Concatenation only","Multiplication","Subtraction"],a:[0],
+h:"Composite embedding = word + position.",e:"They are added element-wise (same dimension d).",s:"L2 slides 54, 59"},
+{l:2,src:"Quiz 1 Q25",t:"mcq",q:"Where is layer normalization applied in a standard transformer block (per the quiz key)?",
+o:["Never; replaced by dropout","Only after the final output layer","Before every attention and feed-forward sub-layer","Between token and position embedding addition"],a:[2],
+h:"Look at the block diagram: 'layer norm → attention', 'layer norm → feedforward'.",
+e:"Quiz answer: before every attention and FFN sub-layer (pre-norm, as in the block diagram on slide 64). Note the textbook equations on slide 51 show post-norm: LayerNorm(X + MHA(X)). Either way, every sub-layer gets a LayerNorm.",s:"L2 slides 51, 64"},
+{l:2,src:"Quiz 3 Q14",t:"mcq",q:"Which architecture type uses Masked Language Modeling (MLM) as its pre-training objective?",
+o:["Autoregressive models","Autoencoding models","Sequence-to-sequence models","Generative models"],a:[1],
+h:"BERT-style, encoder-only.",e:"Autoencoding (encoder-only) models like BERT/RoBERTa are trained with MLM.",s:"L2 slides 75, 84"},
+{l:2,src:"Quiz 3 Q15",t:"mcq",q:"Primary pre-training objective of autoregressive models?",
+o:["Masked Language Modeling","Span corruption","Causal Language Modeling","Bidirectional context modeling"],a:[2],
+h:"Predict the next token from the left context only.",e:"Causal LM (next-token prediction), used by decoder-only models like GPT and LLaMA. Span corruption is T5 (seq2seq).",s:"L2 slide 77"},
+{l:2,src:"Quiz 3 Q16",t:"mcq",q:"BERT and RoBERTa are examples of which architecture type?",
+o:["Autoencoding","Autoregressive","Sequence-to-sequence","Hybrid"],a:[0],h:"Encoder-only.",e:"Autoencoding / encoder-only.",s:"L2 slides 75, 81"},
+{l:2,src:"Quiz 3 Q17",t:"mcq",q:"Which architecture is best suited for translation?",
+o:["Autoencoding","Autoregressive","Sequence-to-sequence","Transformer-only"],a:[2],h:"Input sequence in one language → output sequence in another.",e:"Encoder-decoder (seq2seq), e.g., T5/BART; the original Transformer was built for MT.",s:"L2 slides 27, 76, 80"},
+
+// ---------- New: embeddings ----------
+{l:2,src:"New",t:"mcq",q:"What is the main problem with static embeddings like word2vec?",
+o:["They are too large","Each word has one vector regardless of context, so 'it' or 'bank' can't change meaning","They can't be trained","They require labels"],a:[1],h:"'The chicken didn't cross the road because it was too tired / wide.'",e:"Static = one vector per word type. Contextual embeddings give a different vector depending on surrounding words.",s:"L2 slides 6–8"},
+{l:2,src:"New",t:"mcq",q:"How is ELMo trained?",
+o:["Masked LM on 15% of tokens","Predict the next word (forward and backward), self-supervised, no labels","Supervised sentiment labels","Next sentence prediction"],a:[1],h:"LSTM language model in both directions.",e:"Self-supervised next-word prediction in both directions; the objective jointly maximizes forward and backward log-likelihood.",s:"L2 slides 10–11"},
+{l:2,src:"New",t:"short",q:"How does ELMo build the final (task-specific) embedding for a word?",
+a:"It groups together the hidden states of the forward and backward LSTM layers (plus the initial embedding), combining them (e.g., concatenation and a task-specific weighted sum) into one contextualized vector.",h:"Step 2 slide: 'grouping together the hidden states'.",e:"Contextual embedding = combination of all layer hidden states, weighted per task.",s:"L2 slide 12"},
+
+// ---------- Attention mechanics ----------
+{l:2,src:"New",t:"mcq",q:"In an attention head, which role does each vector play? Query is…",
+o:["The preceding element whose value gets summed","The current element being compared to the preceding inputs","The output after softmax","The positional embedding"],a:[1],h:"Q asks; K is compared; V is summed.",e:"Query = current element; key = a preceding input compared to it; value = what gets weighted and summed.",s:"L2 slide 18"},
+{l:2,src:"New",t:"mcq",q:"Why divide the query·key score by √d_k?",
+o:["To make the scores positive","Large dot products push softmax into saturated regions (numerical issues, tiny gradients); scaling keeps them in range","To reduce memory","To mask future tokens"],a:[1],h:"Exponentiating large values.",e:"Dot products grow with dimension; scaling by √d_k avoids numerical issues and loss of gradients.",s:"L2 slides 22–23"},
+{l:2,src:"New",t:"short",q:"Write the single-head attention output for token i (with causal masking).",
+a:"q_i = x_i W^Q, k_j = x_j W^K, v_j = x_j W^V; score(i,j) = q_i·k_j / √d_k; α_ij = softmax_j(score) for j ≤ i; a_i = Σ_{j≤i} α_ij v_j. Matrix form: A = softmax(mask(QKᵀ/√d_k)) V.",h:"Project, compare, scale, softmax, weighted sum.",e:"Six steps on slide 24: generate q,k,v → compare q with keys → divide by √d_k → softmax → weight values → sum.",s:"L2 slides 23–24, 46"},
+{l:2,src:"New",t:"fill",q:"Toy attention: scores (already scaled) of query x3 against x1, x2, x3 are 0, 0, ln 2 (≈0.693). Values are v1 = 1, v2 = 2, v3 = 4 (scalars). Round to 2 decimals.",
+p:[{k:"α3,3 (weight on x3)",a:"0.50",n:0.5},{k:"Output a3",a:"2.50",n:2.5}],h:"exp(0)=1, exp(ln2)=2. Softmax denominator = 1+1+2.",e:"Weights 1/4, 1/4, 2/4. a3 = 0.25·1 + 0.25·2 + 0.5·4 = 2.5.",s:"L2 slide 24"},
+{l:2,src:"New",t:"mcq",q:"How does a causal (decoder) mask work in QKᵀ?",
+o:["Sets the lower triangle to 0","Adds −∞ to the upper-triangular entries (j > i) so softmax gives them 0 weight","Multiplies by a dropout mask","Removes the diagonal"],a:[1],h:"Future positions must get zero probability.",e:"M_ij = −∞ for j > i, 0 otherwise. Softmax(−∞) = 0, so a token can't see the future. Preserves the autoregressive property.",s:"L2 slides 35, 48"},
+{l:2,src:"New",t:"fill",q:"Sequence length N = 2048 tokens. One attention head computes QKᵀ.",
+p:[{k:"Shape is N × ?",a:"2048",n:2048},{k:"How many entries (in millions, 2 decimals)",a:"4.19",n:4.19}],h:"Every query against every key.",e:"N × N = 2048² = 4,194,304 ≈ 4.19M entries. This is why attention is quadratic in length.",s:"L2 slides 45, 49"},
+{l:2,src:"New",t:"fill",q:"Model dimension d = 768 with h = 12 heads (BERT-base).",
+p:[{k:"d_k per head",a:"64",n:64},{k:"Concatenated head output size (h·d_v)",a:"768",n:768}],h:"Split d evenly across heads.",e:"768/12 = 64. Concatenation is 12×64 = 768, then W^O [h·d_v × d] projects back to d.",s:"L2 slides 25–26, 82"},
+{l:2,src:"New",t:"mcq",q:"In multi-head attention, after concatenating the h head outputs, what happens?",
+o:["Softmax over heads","Projection by W^O (shape h·d_v × d) back to model dimension d","Average the heads","Nothing; output is h·d_v"],a:[1],h:"Look for a final matrix with an 'O'.",e:"a_i = (head1 ⊕ … ⊕ head_h) W^O. Each head attends to context for a different purpose (different linguistic relationships).",s:"L2 slides 25–26"},
+{l:2,src:"New",t:"mcq",q:"In encoder-decoder (cross) attention, where do Q, K, V come from?",
+o:["All from the encoder","Q from the previous decoder layer; K and V from the encoder output","Q from encoder; K,V from decoder","All from the decoder"],a:[1],h:"The decoder asks questions about the input.",e:"Queries from the decoder, keys/values from encoder output, so every decoder position can attend to all input positions.",s:"L2 slide 35"},
+{l:2,src:"New",t:"short",q:"Name the three ways the Transformer uses multi-head attention.",
+a:"(1) Encoder self-attention (Q,K,V all from previous encoder layer, attends to all positions); (2) decoder masked self-attention (attends only to positions up to and including itself); (3) encoder-decoder attention (Q from decoder, K,V from encoder output).",h:"Two kinds of self-attention plus one cross.",e:"Masking in (2) preserves autoregression.",s:"L2 slide 35"},
+
+// ---------- Seq2Seq ----------
+{l:2,src:"New",t:"multi",q:"How does a Seq2Seq model WITH attention differ from one without? Select ALL.",
+o:["The encoder passes ALL its hidden states to the decoder","The decoder scores the encoder hidden states differently at each step","The encoder stops keeping hidden states","Only the last hidden state is used"],a:[0,1],h:"Bahdanau 2014 / Luong 2015.",e:"With attention: all encoder hidden states are passed and the decoder gives them different scores each step to focus on relevant input parts.",s:"L2 slide 30"},
+{l:2,src:"New",t:"mcq",q:"Why did classic Seq2Seq use LSTM/GRU rather than vanilla RNNs?",
+o:["Faster on GPUs","To avoid the vanishing gradient problem","They need no training","To enable parallelism"],a:[1],h:"Long sequences, many time steps.",e:"LSTM/GRU gating mitigates vanishing gradients over long sequences.",s:"L2 slide 27"},
+
+// ---------- Embedding layer, LM head ----------
+{l:2,src:"New",t:"mcq",q:"Shape of the token embedding matrix E?",
+o:["d × d","|V| × d","N × |V|","1 × N"],a:[1],h:"One row per vocabulary token.",e:"E is [|V| × d]; tokenize with BPE, then select rows by token index.",s:"L2 slide 55"},
+{l:2,src:"New",t:"mcq",q:"What is the 'unembedding' layer in the LM head, with weight tying?",
+o:["A separate random matrix","Eᵀ (shape d × |V|), mapping the final hidden state to |V| logits","The positional matrix","A softmax with no weights"],a:[1],h:"Reuse the embedding matrix, transposed.",e:"u = h_N Eᵀ gives 1×|V| logits; y = softmax(u). Weight tying reuses E.",s:"L2 slides 60–63"},
+{l:2,src:"New",t:"multi",q:"Select ALL benefits of weight tying given in lecture.",
+o:["~50% parameter reduction (embedding + unembedding)","Improved generalization (regularization)","Removes need for softmax","Makes attention linear"],a:[0,1],h:"Two bullets.",e:"Parameter reduction of 50% for those matrices and better generalization via regularization.",s:"L2 slide 62"},
+{l:2,src:"New",t:"fill",q:"Vocabulary 50,000, d = 1,024. How many parameters (in millions, 2 decimals) does weight tying save by sharing E and the unembedding?",
+p:[{k:"Params saved (M)",a:"51.2",n:51.2}],h:"One |V|×d matrix instead of two.",e:"50,000 × 1,024 = 51.2M parameters saved.",s:"L2 slides 55, 62"},
+{l:2,src:"New",t:"multi",q:"Position embeddings: select ALL that are true.",
+o:["Absolute position embeddings can be learned like word embeddings","They can be fixed (e.g., sinusoidal in the original Transformer) or trainable","They are concatenated to word embeddings","They break the permutation symmetry of self-attention"],a:[0,1,3],h:"They're ADDED, not concatenated.",e:"Learned or fixed (sinusoidal); added to token embeddings; give order information.",s:"L2 slides 57–59"},
+
+// ---------- Block components ----------
+{l:2,src:"New",t:"short",q:"Write the transformer block in two equations (post-norm form from the slides).",
+a:"O = LayerNorm(X + MultiHeadAttention(X)); H = LayerNorm(O + FFN(O)).",h:"Residual + norm, twice.",e:"Each sub-layer: residual connection then LayerNorm. FFN is applied to each token position in parallel.",s:"L2 slide 51"},
+{l:2,src:"New",t:"mcq",q:"In LayerNorm(x) = γ (x − μ)/σ + β, what are γ and β?",
+o:["Fixed constants 1 and 0","Learnable gain and offset parameters","The batch mean and variance","Dropout rates"],a:[1],h:"Two learnable parameters.",e:"γ = gain, β = offset, both learned. μ and σ are computed over the d components of one vector.",s:"L2 slide 66"},
+{l:2,src:"New",t:"mcq",q:"Role of the feed-forward network in a transformer block?",
+o:["Mixes information across tokens","Transforms each token's contextual representation further to capture more complex relationships (applied position-wise)","Computes attention weights","Adds positional info"],a:[1],h:"Attention mixes across tokens; FFN works per token.",e:"FFN lets the model further transform the context built by attention.",s:"L2 slide 67"},
+
+// ---------- MoE ----------
+{l:2,src:"New",t:"multi",q:"Mixture of Experts: select ALL that are true.",
+o:["Each expert is often a whole FFNN","Different tokens can take different 'paths' through experts","All experts are used for every token in a sparse MoE","Experts learn different information during training"],a:[0,1,3],h:"Sparse means a subset.",e:"Experts replace the FFN; the router picks a subset per token so paths differ; sparse MoE activates only selected experts.",s:"L2 slides 69–74"},
+{l:2,src:"New",t:"mcq",q:"Dense vs sparse models:",
+o:["Dense: subset of params active; Sparse: all active","Dense: all params active for every input; Sparse: only a subset active","Both activate all params","Sparse models have no FFN"],a:[1],h:"Sparsity = fewer active params.",e:"Dense: all parameters per input. Sparse (MoE): subset per input.",s:"L2 slide 68"},
+
+// ---------- Model families ----------
+{l:2,src:"New",t:"mcq",q:"Which pairing is correct?",
+o:["Encoder-only → GPT-3","Decoder-only → BERT","Encoder-only → BERT; Decoder-only → GPT/LLaMA; Encoder-decoder → T5/translation","Encoder-decoder → LLaMA"],a:[2],h:"BERT is bidirectional; GPT generates.",e:"Encoder-only: text → vector(s) (BERT). Decoder-only: generative (GPT-3, LLaMA). Encoder-decoder: seq2seq tasks.",s:"L2 slides 75–77, 92–93"},
+{l:2,src:"New",t:"fill",q:"BERT model sizes (L = layers, H = hidden, A = heads).",
+p:[{k:"BERT-Base layers",a:"12",n:12},{k:"BERT-Base hidden size",a:"768",n:768},{k:"BERT-Base params (M)",a:"110",n:110},{k:"BERT-Large layers",a:"24",n:24},{k:"BERT-Large heads",a:"16",n:16},{k:"BERT-Large params (M)",a:"340",n:340}],h:"Base: 12/768/12. Large: 24/1024/16.",e:"Base L12 H768 A12 110M; Large L24 H1024 A16 340M. Trained on BooksCorpus (800M words) + English Wikipedia (2,500M words).",s:"L2 slide 82"},
+{l:2,src:"New",t:"multi",q:"BERT pre-training tasks: select ALL.",
+o:["Masked LM: randomly mask 15% of tokens and predict them","Next Sentence Prediction: is sentence B the one that follows A? (binary)","Next-token causal LM","Span corruption"],a:[0,1],h:"Two tasks: one word-level, one sentence-pair.",e:"MLM (15%) + NSP (binary classification).",s:"L2 slides 84–85"},
+{l:2,src:"New",t:"mcq",q:"What made BERT different from the OpenAI Transformer (GPT-1) and ELMo?",
+o:["BERT is unidirectional","BERT's LM conditions on both left and right context with a Transformer encoder; GPT-1 was forward-only, ELMo was bidirectional LSTM","BERT uses LSTMs","BERT has a decoder"],a:[1],h:"Deeply bidirectional Transformer.",e:"OpenAI Transformer trains only a forward LM; ELMo was bidirectional but LSTM-based; BERT is a bidirectional Transformer encoder.",s:"L2 slide 81"},
+{l:2,src:"New",t:"mcq",q:"Using BERT for feature extraction: how many embedding vectors per word can you take from BERT-Base?",
+o:["1","4","12 (one per encoder layer output)","768"],a:[2],h:"One per layer.",e:"12 layer outputs; you choose which (e.g., last layer, sum or concatenation of the last four) for the task.",s:"L2 slides 88–89"},
+{l:2,src:"New",t:"multi",q:"Transfer learning in NLP happens through… (select ALL)",
+o:["Fine-tuning language models for downstream tasks","Generating contextualized word embeddings as features","Training from scratch for every task","Rule-based parsing"],a:[0,1],h:"Two bullets.",e:"Fine-tuning pre-trained LMs and using them to generate contextual embeddings.",s:"L2 slide 78"},
+{l:2,src:"New",t:"mcq",q:"Why are Transformers favored over LSTMs for pre-training LMs?",
+o:["Fewer parameters","Better long-range dependencies and faster training due to parallelization","They need no data","They don't use attention"],a:[1],h:"Two advantages.",e:"Attention handles long-term dependencies; parallel processing speeds training.",s:"L2 slide 80"}
+);
+
+// LECTURE 3 (decoding, prompting, ICL, CoT, apps)
+Q.push(
+// ---------- Quiz 2 originals ----------
+{l:3,src:"Quiz 2 Q1",t:"mcq",q:"Why is giving the model a 'persona' or 'role' (e.g., 'You are a professor') valuable?",
+o:["It increases token processing speed","It helps the model adopt a style, expertise level and perspective suited to the task","It reduces generation cost","It removes the need for context or examples"],a:[1],h:"One of the prompt components on the 'what can go in a prompt' slide.",e:"Persona/role sets style and expertise. It doesn't change speed or cost, and doesn't replace context/examples.",s:"L3 slide 31"},
+{l:3,src:"Quiz 2 Q2",t:"mcq",q:"You give an LLM context on a complex topic but get an irrelevant, low-quality answer. Most likely reason per prompt-engineering principles?",
+o:["The model lacks parameters","The prompt lacks clear instructions, format guidance or constraints","The context window is too large","The model needs domain fine-tuning"],a:[1],h:"Good vs poor prompt: naive prompting.",e:"Vague prompts give generic output; fix with clear instructions, context, output format and constraints, then iterate.",s:"L3 slides 44–51, 55"},
+{l:3,src:"Quiz 2 Q3",t:"mcq",q:"Setting temperature T < 1 does what to the next-token distribution?",
+o:["Flatter; more diverse","Sharper/peakier; more deterministic, focused on top tokens","Guarantees a one-hot output","Activates internal memory modules"],a:[1],h:"Softmax(logits / T). Dividing by a small T magnifies differences.",e:"T<1 sharpens, T>1 flattens, T→0 approaches greedy (but no 'guarantee' claim at T just below 1).",s:"L3 slide 24"},
+{l:3,src:"Quiz 2 Q4",t:"mcq",q:"In P(Y|X) = Π_j P(y_j | X, y_1…y_{j−1}), what does the factor P(y_j | X, y_1…y_{j−1}) capture?",
+o:["The MLE of the whole sequence","A Markov property: depends only on the previous token","The current token depends on the input X and ALL previously generated tokens","Minimum Bayes risk"],a:[2],h:"Look at what's to the right of the bar.",e:"Autoregressive chain rule: each token conditions on the input and the entire generated prefix, not just the last token.",s:"L3 slides 9, 12"},
+{l:3,src:"Quiz 2 Q5",t:"mcq",q:"Why is Output Mapping (e.g., 'fantastic' → 'Positive') needed for classification?",
+o:["Lets the LLM output several answers at once","Converts an open-ended answer into the single class label the downstream logic needs","Always maps to binary labels","Applies a length penalty and reduces hallucination"],a:[1],h:"Many words map to one class.",e:"Interesting/fantastic/happy → Positive; boring/1-star → Negative. Not necessarily binary.",s:"L3 slide 43"},
+{l:3,src:"Quiz 2 Q6",t:"mcq",q:"With a BERT-like model, how does single-sentence TAGGING (NER) differ from single-sentence CLASSIFICATION (SST-2)?",
+o:["Tagging uses [CLS]; classification averages tokens","Tagging predicts from every token's output embedding; classification makes one prediction from the [CLS] embedding","Tagging needs a decoder-only model","Tagging needs sentence pairs"],a:[1],h:"NER labels every word.",e:"Token-level tasks use each token's output; sentence-level tasks use [CLS].",s:"L3 slide 4 (BERT downstream tasks)"},
+{l:3,src:"Quiz 2 Q7",t:"mcq",q:"In chat prompts (OpenAI messages format), what is the system role for?",
+o:["The user's main question","Setting the model's persona or constraints/instructions for the whole session, not just one turn","Storing the model's past outputs","Defining the begin-of-text token"],a:[1],h:"system / user / assistant.",e:"System: message to influence behavior (e.g., Claude's system prompt covering knowledge cutoff, step-by-step reasoning, markdown). User: user input. Assistant: model output.",s:"L3 slides 34–37"},
+{l:3,src:"Quiz 2 Q8",t:"mcq",q:"Many-shot ICL still improved with 'flipped labels' or 'abstract labels' (A, B, C). What does this show?",
+o:["Gains come purely from context length","LLMs are resistant to all bias","Only works above 400B params","The LLM can overcome pre-training biases"],a:[3],h:"Flipped labels conflict with what the model learned in pre-training.",e:"With enough shots, accuracy on flipped/abstract labels approaches default labels: many-shot ICL overcomes pre-training bias.",s:"L3 slide 71"},
+{l:3,src:"Quiz 2 Q9",t:"mcq",q:"For a custom multi-step reasoning task (detailed financial calc), main advantage of Chain-of-Thought over zero-shot?",
+o:["Reduces latency","Forces the model to externalize intermediate steps, improving the chance of a correct final answer","It's a form of fine-tuning","Only works with >100K context"],a:[1],h:"CoT changes the output, not the weights.",e:"CoT elicits intermediate reasoning; it's prompting (no weight updates) and usually INCREASES output length/latency.",s:"L3 slides 80–85"},
+{l:3,src:"Quiz 2 Q10",t:"mcq",q:"Which prompt component lets the LLM learn the format/style of the task by analogy, beyond the task description?",
+o:["Instruction","Context","Exemplars","Output format & tone"],a:[2],h:"Few-shot = examples.",e:"Exemplars (input→output demonstrations) drive in-context learning, 'learning from analogy'.",s:"L3 slides 31, 62"},
+{l:3,src:"Quiz 2 Q11",t:"mcq",q:"Main advantage of top-p (nucleus) over fixed top-k?",
+o:["Always includes <EOS>","The candidate set size adapts to the distribution's sharpness: more options when flat, fewer when peaked","Faster because it sums a fixed p tokens","Caps at 32,000 tokens"],a:[1],h:"On 'The car …' the top 2–3 tokens already hold 0.97 mass.",e:"Top-k always takes k tokens, which is too many for peaked and too few for flat distributions. Top-p adapts.",s:"L3 slides 21–22"},
+{l:3,src:"Quiz 2 Q12",t:"mcq",q:"What does the beam-search length penalty counteract when seeking the MAP sequence?",
+o:["Longer outputs naturally have lower P(Y|X) because the chain rule multiplies probabilities, unfairly penalizing good complete outputs","Bias toward <EOS>-ending sequences","Higher compute for longer beams","Annotators prefer short outputs"],a:[0],h:"Each extra token multiplies by a number < 1.",e:"Longer = lower probability; annotators actually prefer LONG outputs. Early models often had <EOS> as the mode, a related symptom.",s:"L3 slide 18"},
+{l:3,src:"Quiz 2 Q13",t:"mcq",q:"Why doesn't greedy decoding guarantee the highest-probability sequence (for >1 token)?",
+o:["argmax is numerically unstable","Greedy is stochastic, not mode-seeking","It violates the chain rule","No look-ahead: a high-probability token now can lead to low-probability continuations"],a:[3],h:"Beam search exists to fix this.",e:"Greedy is mode-seeking per step but myopic; a high-probability completion can hide behind a lower-probability prefix.",s:"L3 slides 14–15"},
+{l:3,src:"Quiz 2 Q14",t:"mcq",q:"A model is confident ('2+2=' → '4') but gives P('2') = 0.05. What fundamental problem makes calibrated models hallucinate?",
+o:["Factual inconsistencies in training data","Any sequence longer than two tokens errs","Models generally assign non-zero probability to some incorrect outputs","Perplexity is too high"],a:[2],h:"'Calibrated Language Models Must Hallucinate'.",e:"Even with fully factual pre-training data, non-zero mass on wrong tokens means sampling will sometimes pick them.",s:"L3 slide 11"},
+{l:3,src:"Quiz 2 Q15",t:"mcq",q:"Key bottleneck limiting many-shot ICL gains?",
+o:["Compute cost of long contexts","Available amount of high-quality human-generated output examples","Models can't take more than 100 examples","Lack of training-data diversity"],a:[1],h:"Max shots tested was limited by…",e:"Bottlenecked by human-generated outputs (Agarwal 2024). Reinforced/unsupervised ICL are the paper's workarounds.",s:"L3 slides 69–70"},
+{l:3,src:"Quiz 2 Q16",t:"mcq",q:"Why distinguish 'more information from distinct samples' vs 'longer context' in many-shot ICL?",
+o:["Tells whether gains come from diversity of examples or simply more tokens","Optimizes parameter count","Determines training time","Affects creativity"],a:[0],h:"Experiment: distinct examples vs repeating the same 25 examples N times.",e:"Distinct examples kept improving; repeated ones stayed flat → most benefit comes from new information.",s:"L3 slide 73"},
+{l:3,src:"Quiz 2 Q17",t:"mcq",q:"Why does zero-shot CoT ('Let's think step by step') improve reasoning?",
+o:["Activates math neurons","Primes the model to generate intermediate reasoning steps without needing exemplars","Increases attention span","Changes the decoding algorithm"],a:[1],h:"Kojima et al. 2022.",e:"Useful when you don't have examples; just a trigger phrase.",s:"L3 slide 86"},
+{l:3,src:"Quiz 2 Q18",t:"mcq",q:"What does prompt engineering primarily involve?",
+o:["Developing and refining prompts to guide LLM behavior","Designing AI hardware","Building databases for outputs","Creating visualizations"],a:[0],h:"Revise the prompt several times.",e:"Iterative: define goal → craft → test → analyze → refine → iterate.",s:"L3 slides 54–61"},
+{l:3,src:"Quiz 2 Q19",t:"mcq",q:"What do context windows do in LLMs?",
+o:["Set graphical quality","Define how much text the LLM can process at one time","Store user preferences","Nothing relevant"],a:[1],h:"2K–128K tokens or more.",e:"Context window = all text (prompt + memory) available to the model at once; limits how much ICL you can include.",s:"L3 slides 29, 67"},
+{l:3,src:"Quiz 2 Q20",t:"mcq",q:"One benefit of prompt templates?",
+o:["Increase GPU usage","Reduce accuracy","Standardize input formats for consistent outputs","Slow models down"],a:[2],h:"'[x] Overall, it was [z]'.",e:"Templates standardize and reuse good prompts (LangChain), and pair with output parsers.",s:"L3 slides 33, 107"},
+{l:3,src:"Quiz 2 Q21",t:"mcq",q:"Primary purpose of Retrieval Augmented Generation (RAG)? (L4 preview, on Quiz 2)",
+o:["Enhance accuracy and relevance by integrating retrieval","Improve speed","Reduce compute cost","Replace search engines"],a:[0],h:"Retrieve then generate.",e:"Grounding generation in retrieved documents improves accuracy/relevance (and reduces hallucination).",s:"L4 intro (Quiz 2)"},
+{l:3,src:"Quiz 2 Q22",t:"mcq",q:"What role do embeddings play in ML? (L4 preview, on Quiz 2)",
+o:["Increase dimensionality","Map data into a low-dimensional space capturing important features","Make retrieval slower","Only for images"],a:[1],h:"Dense vectors.",e:"Embeddings are compact dense representations; used for semantic search.",s:"L4 intro (Quiz 2)"},
+{l:3,src:"Quiz 2 Q23",t:"mcq",q:"'Semantic similarity' for embeddings means…",
+o:["Similar meanings are far apart","Similar meanings are close together","Identical regardless of meaning","No relation"],a:[1],h:"Cosine similarity.",e:"Items with similar meaning have nearby embeddings.",s:"L4 intro (Quiz 2)"},
+{l:3,src:"Quiz 3 Q3",t:"mcq",q:"Common challenge for LLMs in real-world applications like SWE-bench?",
+o:["High compute cost","Large model sizes","Limited language support","Difficulty performing complex reasoning"],a:[3],h:"Best model (Claude 2) solved only 1.96% of issues.",e:"SWE-bench requires coordinating changes across functions, classes and files, long context, and execution: complex reasoning.",s:"L3 slide 100"},
+{l:3,src:"Quiz 3 Q4",t:"mcq",q:"How can chatbots appear to have memory, per the lecture?",
+o:["Storing all past interactions on a server","Using context windows effectively","Providing the full conversation as context in each transaction","Continuously training on user inputs"],a:[2],h:"LLMs are stateless.",e:"Each API call is independent; the app re-sends the conversation so far as context (costlier as it grows). LangChain offers memory types.",s:"L3 slide 109"},
+
+// ---------- New: decoding ----------
+{l:3,src:"New",t:"mcq",q:"Mode-seeking decoding aims to find…",
+o:["A random sample","Ŷ = argmax_Y P(Y|X), the single most likely output (mode)","The longest output","The most diverse output"],a:[1],h:"Mode of the distribution over outputs.",e:"Greedy and beam search are mode-seeking approximations of MAP.",s:"L3 slide 13"},
+{l:3,src:"New",t:"fill",q:"Greedy vs best sequence. Step 1: P(A)=0.6, P(B)=0.4. After A the best next token has P=0.5. After B the best next token has P=0.9. Two-token sequences only.",
+p:[{k:"Probability of the greedy sequence",a:"0.30",n:0.3},{k:"Probability of the best sequence",a:"0.36",n:0.36},{k:"First token of best sequence",a:"B",x:["b"]}],h:"Multiply step probabilities.",e:"Greedy picks A then 0.5 → 0.30. B then 0.9 → 0.36. A beam of width 2 would find it.",s:"L3 slides 14–15"},
+{l:3,src:"New",t:"mcq",q:"Beam search idea:",
+o:["Sample each token","Keep several partial hypotheses (beam width) each step so a good completion hidden behind a lower-probability prefix isn't lost","Always pick the argmax","Ignore probabilities"],a:[1],h:"Breadth-first-ish search.",e:"Explore several options per step, prune to the top-k beams.",s:"L3 slide 15"},
+{l:3,src:"New",t:"mcq",q:"Six outputs: 'sat down' 0.30, 'ran away' 0.25, 'sprinted off' 0.20, 'got out of there' 0.149, 'is very small' 0.10, 'grew wings' 0.001. What's the lesson?",
+o:["MAP is always best","The single most probable output isn't necessarily best: ~60% of mass says 'the cat left', split across paraphrases","Low-probability outputs are best","Beam search fails"],a:[1],h:"Add up the green rows.",e:"0.25+0.20+0.149 ≈ 0.6 for 'left'. Probability is split over similar generations.",s:"L3 slides 16–17"},
+{l:3,src:"New",t:"multi",q:"Diverse vs stochastic beam search: select ALL correct.",
+o:["Diverse beam search modifies the SCORING when pruning to avoid overly similar beams","Stochastic beam search modifies NEXT-TOKEN SELECTION to sample instead of taking the top greedy choices","Both remove the beam","Both are only for images"],a:[0,1],h:"One changes scoring, one changes selection.",e:"Both add exploration during beam search.",s:"L3 slide 19"},
+{l:3,src:"New",t:"mcq",q:"Problem with plain ancestral sampling (y_j ~ P(·|…))?",
+o:["It's biased away from the model","The long tail: many tiny-probability tokens (e.g., 32,000 in LLaMA vocab) add up, so you often sample junk","It's deterministic","It needs a beam"],a:[1],h:"Exact sampling from the model… so we're done, right?",e:"It samples exactly from the model, but the long tail has meaningful total mass.",s:"L3 slide 20"},
+{l:3,src:"New",t:"fill",q:"Next-token probs: [0.50, 0.20, 0.15, 0.10, 0.05]. Round to 3 decimals where needed.",
+p:[{k:"Top-k (k=2): renormalized prob of top token",a:"0.714",n:0.714,tol:0.002},{k:"Top-p (p=0.8): how many tokens are kept?",a:"3",n:3},{k:"Top-p (p=0.8): renormalized prob of top token",a:"0.588",n:0.588,tol:0.002},{k:"Epsilon (ε=0.12): how many tokens are kept?",a:"3",n:3}],h:"Top-p keeps the smallest prefix whose cumulative mass reaches p. Renormalize by dividing by the kept mass.",e:"k=2: 0.5/0.7 = 0.714. Cumulative 0.5, 0.7, 0.85 → 3 tokens; 0.5/0.85 = 0.588. ε: tokens ≥ 0.12 are 0.5, 0.2, 0.15 → 3.",s:"L3 slides 21–23"},
+{l:3,src:"New",t:"fill",q:"Logits [2, 1, 0]. Compute the top token's probability with softmax(z/T). Round to 2 decimals.",
+p:[{k:"T = 1",a:"0.67",n:0.67},{k:"T = 0.5",a:"0.87",n:0.87}],h:"T=1: e², e¹, e⁰ = 7.39, 2.72, 1. T=0.5: logits become [4, 2, 0].",e:"T=1: 7.39/11.11 = 0.665. T=0.5: 54.6/(54.6+7.39+1) = 0.867. Lower T → peakier.",s:"L3 slide 24"},
+{l:3,src:"New",t:"mcq",q:"As temperature T → ∞, the distribution approaches…",
+o:["One-hot on the top token","Uniform over the vocabulary","Unchanged","Zero everywhere"],a:[1],h:"z/T → 0 for every token.",e:"All logits → 0, so softmax → uniform. T → 0 approaches argmax/greedy.",s:"L3 slide 24"},
+{l:3,src:"New",t:"mcq",q:"Contrastive decoding picks tokens that…",
+o:["The small model likes most","The 'expert' (large) LM finds much more likely than the 'amateur' (small) LM: score = log p_EXP − log p_AMA","Have the lowest perplexity","Are shortest"],a:[1],h:"Learn from the small model's mistakes.",e:"Smaller models make different mistakes; subtracting their log-prob filters generic/repetitive tokens (Li et al. 2023).",s:"L3 slide 25"},
+{l:3,src:"New",t:"mcq",q:"Epsilon sampling keeps…",
+o:["The top ε tokens","Only tokens with probability at least ε","Tokens until cumulative mass ε","All tokens"],a:[1],h:"A fixed probability floor.",e:"Truncate tokens below ε (e.g., 0.05), then renormalize.",s:"L3 slide 23"},
+{l:3,src:"New",t:"short",q:"Explain the difference between 'high confidence' and 'low confidence' next-token distributions with the lecture's examples.",
+a:"'2 + 2 =' puts ~0.9 on '4' (peaked, high confidence). 'Sean's favorite color is' spreads mass over green (~0.4), yellow, red, blue (flat, low confidence) because the model can't know.",h:"Math fact vs personal preference.",e:"Shape of the distribution reflects uncertainty; decoding choice matters most when it's flat.",s:"L3 slide 10"},
+
+// ---------- Prompting workflow ----------
+{l:3,src:"New",t:"order",q:"Put the standard prompting workflow in order.",
+o:["Fill a prompt template","Predict the answer","Post-process the answer"],h:"Template → model → clean up.",e:"Fill template → predict (any inference algorithm) → post-process.",s:"L3 slides 32–40"},
+{l:3,src:"New",t:"multi",q:"Select ALL components that can go in a prompt (per lecture).",
+o:["Instruction","Input data","Context","Exemplars","Persona/role","Output format & tone","Constraints"],a:[0,1,2,3,4,5,6],h:"Seven listed.",e:"All seven. Prompts can be text-only (GPT-3) or multimodal (Gemini, GPT-4o, Claude 3).",s:"L3 slide 31"},
+{l:3,src:"New",t:"multi",q:"Post-processing options: select ALL from the lecture.",
+o:["Take the output as-is","Format for easy visualization (markdown/JSON)","Select only the parts you need (extraction)","Map outputs to other actions/labels","Retrain the model"],a:[0,1,2,3],h:"Four bullets.",e:"As-is, formatting, selection, mapping.",s:"L3 slides 40–43"},
+{l:3,src:"New",t:"mcq",q:"Output SELECTION for a regression/numerical task typically means…",
+o:["Identify keywords","Identify numbers in the response","Pull code from triple backticks","Map to a class"],a:[1],h:"Classification → keywords; code → backticks.",e:"Classification: keywords. Regression: numbers. Code: snippets in ``` blocks.",s:"L3 slide 42"},
+{l:3,src:"New",t:"mcq",q:"Basic prompting (Radford et al. 2018) means…",
+o:["Fine-tuning on the prompt","Appending a text string to the beginning of the sequence and letting the model complete it","Adding a system message","Sampling with temperature 0"],a:[1],h:"'When a dog sees a squirrel, it will usually …'",e:"Prefix + complete. GPT-2 Small vs XL gave different completions.",s:"L3 slide 28"},
+{l:3,src:"New",t:"short",q:"What do 'prompt', 'inference', 'completion' and 'context window' mean?",
+a:"Prompt = text fed to the model; inference = the act of generating text; completion = the output text; context window = the full amount of text/memory available for the prompt.",h:"Speaker notes on slide 29.",e:"Context windows: ~2K–128K tokens or more.",s:"L3 slide 29"},
+{l:3,src:"New",t:"order",q:"Order the prompt engineering process steps.",
+o:["Define the goal","Craft initial prompt","Test the prompt","Analyze the response","Refine the prompt","Iterate"],h:"You can't refine before testing.",e:"Define goal → craft → test → analyze → refine → iterate (repeat the last three).",s:"L3 slides 57–61"},
+{l:3,src:"New",t:"mcq",q:"Chat messages are, behind the scenes…",
+o:["Sent as JSON to the GPU","Converted to token strings with special tokens (e.g., Llama 3 <|start_header_id|>system<|end_header_id|> … <|eot_id|>)","Ignored except the last","Encrypted"],a:[1],h:"Llama 3 format example.",e:"Role headers and end-of-turn tokens wrap each message.",s:"L3 slide 35"},
+
+// ---------- ICL ----------
+{l:3,src:"New",t:"multi",q:"In-context learning: select ALL that are true.",
+o:["Learns from a few examples in the prompt","Requires no weight updates","Is 'learning from analogy'","Updates model weights like fine-tuning"],a:[0,1,2],h:"Parameters are frozen.",e:"ICL conditions on demonstrations at inference time; no gradient updates.",s:"L3 slide 62"},
+{l:3,src:"New",t:"mcq",q:"GPT-3 ICL results showed…",
+o:["Smaller models use context better","Larger models make increasingly efficient use of in-context information (steeper in-context learning curves)","Prompts don't matter","Few-shot is worse than zero-shot for all sizes"],a:[1],h:"175B vs 13B vs 1.3B curves.",e:"Task: remove random symbols from a word. 175B improves steeply with K examples.",s:"L3 slide 63"},
+{l:3,src:"New",t:"mcq",q:"If a model still performs poorly with ~5–6 in-context examples, the lecture suggests…",
+o:["Add 100 more examples","Try fine-tuning instead","Lower temperature","Remove the instruction"],a:[1],h:"Context window limits ICL.",e:"Larger models do well zero-shot; smaller ones benefit from one/few-shot. If 5–6 examples don't help, fine-tune.",s:"L3 slide 67"},
+{l:3,src:"New",t:"fill",q:"Classify each setup (type zero, one, or few).",
+p:[{k:"Task description only, no demonstrations",a:"zero",x:["zero-shot","0","zero shot"]},{k:"Description + 1 demonstration",a:"one",x:["one-shot","1","one shot"]},{k:"Description + K demonstrations, no weight updates",a:"few",x:["few-shot","few shot","k"]}],h:"Count the examples.",e:"Zero-shot can be 'unfairly hard'; one-shot often communicates format; few-shot gives K examples then a final query.",s:"L3 slides 64–66"},
+{l:3,src:"New",t:"multi",q:"ICL is sensitive to small changes in examples. Select ALL factors shown.",
+o:["Example ordering","Label balance","Label coverage","Font size of the prompt"],a:[0,1,2],h:"Lu et al. 2021; Zhang et al. 2022.",e:"Ordering (Lu 2021), label balance and coverage (Zhang 2022) all swing accuracy.",s:"L3 slide 74"},
+{l:3,src:"New",t:"mcq",q:"Many-shot ICL: can performance ever DROP with more examples?",
+o:["Never","Yes, sometimes performance decreases with too many examples","Only for models under 1B","Only with flipped labels"],a:[1],h:"Code verifier, planning.",e:"Some tasks show slight deterioration beyond a certain number of shots.",s:"L3 slide 70"},
+
+// ---------- CoT, ToT, ReAct, interview ----------
+{l:3,src:"New",t:"mcq",q:"Few-shot Chain-of-Thought prompting includes…",
+o:["Only the final answers of examples","A related question WITH a step-by-step worked solution, then a new question solvable by the same reasoning","A system prompt only","Tool calls"],a:[1],h:"Mary's radishes: 8 − 5 = 3, 3 + 10 = 13.",e:"Demonstrations show intermediate reasoning; Wei et al. 2022.",s:"L3 slides 80–85"},
+{l:3,src:"New",t:"short",q:"What are the two stages of Auto-CoT and why does diversity matter?",
+a:"(1) Question clustering: partition the dataset's questions into clusters; (2) demonstration sampling: pick a representative question from each cluster and generate its reasoning chain with zero-shot CoT ('Let's think step by step'). Diversity matters because auto-generated chains can contain mistakes, and diverse demos limit their impact.",h:"Zhang et al. 2022: cluster, then sample.",e:"Removes manual crafting of CoT demos.",s:"L3 slide 87"},
+{l:3,src:"New",t:"mcq",q:"Tree-of-Thought differs from Chain-of-Thought by…",
+o:["Using no reasoning","Exploring multiple branching lines of thought, evaluating them and pruning less promising ones","Requiring fine-tuning","Using only one expert"],a:[1],h:"'Imagine three different experts answering this question…'",e:"ToT generates multiple thoughts like a decision tree, scores paths and eliminates weak ones.",s:"L3 slides 89–92"},
+{l:3,src:"New",t:"mcq",q:"ReAct interleaves…",
+o:["Encoding and decoding","Reasoning traces (Thought) and task actions (Action), with Observations from external tools","Training and inference","Greedy and beam search"],a:[1],h:"Thought 1 → Action 1 Search[…] → Observation 1 …",e:"Reasoning plans/updates actions; actions fetch external info (e.g., Wikipedia). Reduces hallucination and error propagation vs CoT alone; best combined with CoT.",s:"L3 slides 93–95"},
+{l:3,src:"New",t:"mcq",q:"What problem of pure CoT does ReAct address?",
+o:["Too few tokens","No access to the external world, so facts can be hallucinated and errors propagate","Too slow decoding","Needs labeled data"],a:[1],h:"CoT reasons only with internal knowledge.",e:"Acting lets the model gather up-to-date info.",s:"L3 slide 94"},
+{l:3,src:"New",t:"mcq",q:"The 'interview pattern' approach is when…",
+o:["You interview the developers","The prompt instructs the model to ask you follow-up questions one at a time before producing its answer","The model interviews itself","You give 100 examples"],a:[1],h:"Travel consultant example.",e:"The model gathers your preferences via questions, then gives a tailored answer.",s:"L3 slides 76–78"},
+
+// ---------- Apps & frameworks ----------
+{l:3,src:"New",t:"multi",q:"LangChain chains: select ALL correct descriptions.",
+o:["LLMChain: prompt template + LLM, single input → single output","SimpleSequentialChain: output of one chain is the input of the next (single in/out)","SequentialChain: multiple inputs/outputs with explicit variable mapping","LLMChain updates model weights"],a:[0,1,2],h:"Three chain types on the slide.",e:"LLMChain is the basic block; SimpleSequential links linearly; Sequential allows multiple inputs/outputs.",s:"L3 slide 110"},
+{l:3,src:"New",t:"mcq",q:"Why use LangChain prompt templates instead of f-strings?",
+o:["f-strings are slower","Long, detailed prompts can be reused as an abstraction, built-ins exist for common tasks, and they couple with output parsers","They change the model","They compress tokens"],a:[1],h:"Reuse + parsing.",e:"Templates make good prompts reusable; output parsers extract tagged fields like Thought/Action/Observation.",s:"L3 slides 107–108"},
+{l:3,src:"New",t:"multi",q:"LlamaIndex core components: select ALL.",
+o:["Data connectors","Indexing (vector stores, graph indexes)","Query engines","Response synthesizers","Chat engines","GPU drivers"],a:[0,1,2,3,4],h:"Five listed.",e:"LlamaIndex bridges your data and LLMs: connectors, indexing, query engines (RAG, multi-step), response synthesizers, chat engines.",s:"L3 slides 111–112"},
+{l:3,src:"New",t:"multi",q:"LLM use cases shown in lecture: select ALL.",
+o:["Drafting emails","Translation","Code generation","Summarization","Proofreading","Entity extraction","Calling functions","Math calculation"],a:[0,1,2,3,4,5,6,7],h:"All eight appeared.",e:"All of them (slides 97–105). The math example showed one model getting 237×56 wrong (13,332 vs 13,272).",s:"L3 slides 97–105"},
+{l:3,src:"New",t:"mcq",q:"What did the math-calculation use case illustrate?",
+o:["LLMs are perfect calculators","Even step-by-step answers can contain arithmetic errors (one model gave 237×56 = 13,332; correct is 13,272)","Math needs no prompt","Only GPT can do math"],a:[1],h:"Compare the two outputs.",e:"LLMs can make calculation mistakes; tools (function calling, PAL) help.",s:"L3 slide 105"}
+);
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LC={1:"var(--L1)",2:"var(--L2)",3:"var(--L3)"};
+const LN={1:"Fundamentals & distributed training",2:"Attention, Transformers, BERT/GPT",3:"Decoding, prompting, ICL & CoT"};
+const TN={mcq:"Multiple choice",multi:"Select all",fill:"Calculation / fill-in",order:"Put in order",short:"Short answer"};
+// stable ids
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+Q.forEach(q=>{q.id=q.l+"-"+hash(q.q)});
+// storage
+let P={};const KEY="e6998-drill-v1";
+try{P=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){P={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let cfg={L:{1:true,2:true,3:true},t:"all",s:"all",w:"all",n:20};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(KEY+"-cfg")||"{}"))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(KEY+"-cfg",JSON.stringify(cfg))}catch(e){}};
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const isShort=q=>q.t==="short"||q.t==="fill";
+function pool(){
+ return Q.filter(q=>cfg.L[q.l]
+  &&(cfg.t==="all"||(cfg.t==="mc"?!isShort(q):isShort(q)))
+  &&(cfg.s==="all"||(cfg.s==="quiz"?q.src!=="New":q.src==="New"))
+  &&(cfg.w==="all"||(cfg.w==="miss"?(P[q.id]&&P[q.id].last===0):!P[q.id])));
+}
+function seg(el,key,opts){
+ el.innerHTML=opts.map(([v,t])=>`<button aria-pressed="${cfg[key]==v}" data-v="${v}">${t}</button>`).join("");
+ el.onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;saveCfg();home()};
+}
+function home(){
+ show("home");
+ $("#lines").innerHTML=[1,2,3].map(l=>{const n=Q.filter(q=>q.l===l).length,qz=Q.filter(q=>q.l===l&&q.src!=="New").length;
+  return `<button class="line" aria-pressed="${!!cfg.L[l]}" data-l="${l}"><span class="rd" style="background:${LC[l]}">L${l}</span><span><b>${LN[l]}</b><small>${n} questions · ${qz} from past quizzes</small></span></button>`}).join("");
+ seg($("#tsel"),"t",[["all","All"],["mc","MCQ & select-all"],["sa","Short & calc"]]);
+ seg($("#ssel"),"s",[["all","All"],["quiz","Past quizzes"],["new","New only"]]);
+ seg($("#wsel"),"w",[["all","Any"],["new","Not seen yet"],["miss","My misses"]]);
+ seg($("#nsel"),"n",[[10,"10"],[20,"20"],[40,"40"],[999,"All"]]);
+ const n=pool().length,k=Math.min(n,cfg.n);
+ $("#go").textContent=n?`Start · ${k} question${k>1?"s":""}`:"No questions match";
+ $("#go").disabled=!n;
+ // stats
+ const ids=Object.keys(P),seen=ids.length,right=ids.filter(i=>P[i].last===1).length,miss=ids.filter(i=>P[i].last===0).length;
+ $("#stats").innerHTML=`<div><b>${seen}/${Q.length}</b><small>seen</small></div><div><b>${seen?Math.round(100*right/seen):0}%</b><small>right last time</small></div><div><b>${miss}</b><small>to redo</small></div>`;
+ $("#perl").innerHTML=[1,2,3].map(l=>{const qs=Q.filter(q=>q.l===l),r=qs.filter(q=>P[q.id]&&P[q.id].last===1).length;
+  return `<div style="margin-top:8px;font-size:14px"><div class="row"><span>L${l}</span><span class="sp"></span><span style="color:var(--mute)">${r}/${qs.length} mastered</span></div><div class="bar"><i style="width:${100*r/qs.length}%;background:${LC[l]}"></i></div></div>`}).join("");
+}
+$("#lines").onclick=e=>{const b=e.target.closest(".line");if(!b)return;const l=b.dataset.l;cfg.L[l]=!cfg.L[l];saveCfg();home()};
+function show(id){["home","quiz","done"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+
+// ---------- ride ----------
+let R=null;
+$("#go").onclick=()=>{const p=shuffle(pool()).slice(0,cfg.n);R={qs:p,i:0,res:[]};render()};
+$("#quit").onclick=()=>{R&&R.res.length?finish():home()};
+
+function render(){
+ show("quiz");
+ const q=R.qs[R.i],st={q,sel:new Set(),seq:[],hint:false,done:false};
+ R.st=st;
+ if(q.o&&q.t!=="order")st.order=q.ns?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i));
+ if(q.t==="order")st.pool=shuffle(q.o.map((_,i)=>i));
+ $("#cnt").textContent=`Stop ${R.i+1} of ${R.qs.length}`;
+ $("#track").innerHTML=R.qs.map((_,i)=>`<i class="${i<R.res.length?(R.res[i]?"ok":"bad"):(i===R.i?"cur":"")}"></i>`).join("");
+ draw();
+}
+function draw(){
+ const st=R.st,q=st.q,c=$("#qc");
+ let body="";
+ const meta=`<div class="meta"><span class="rd" style="background:${LC[q.l]}">L${q.l}</span><span class="tag ${q.src!=="New"?"quiz":""}">${q.src==="New"?"New":q.src}</span><span>${TN[q.t]}${q.t==="multi"?" · select ALL that apply":""}</span></div>`;
+ if(q.t==="mcq"||q.t==="multi"){
+  const ans=new Set(q.a);
+  body=`<div class="opts">`+st.order.map((oi,k)=>{let cl="opt"+(q.t==="multi"?" multi":"");
+   if(st.done){if(ans.has(oi))cl+=" ok";else if(st.sel.has(oi))cl+=" bad"}else if(st.sel.has(oi))cl+=" sel";
+   return `<button class="${cl}" data-o="${oi}" ${st.done?"disabled":""}><span class="k">${"ABCDEFGH"[k]}</span><span>${q.o[oi]}</span></button>`}).join("")+`</div>`;
+ }else if(q.t==="fill"){
+  body=q.p.map((p,i)=>{const v=st.v?st.v[i]:"",g=st.g?st.g[i]:null,cl=g===null?"":(g?"ok":"bad");
+   const fix=st.done&&!g?`<div class="fix">Answer: ${p.a}</div>`:"";
+   if(p.c)return `<div class="part"><label>${p.k}</label><div class="tf">${p.c.map(o=>`<button class="btn ${st.done?(o===p.a?"pri":(v===o?"":"")):(v===o?"pri":"")}" data-p="${i}" data-c="${o}" ${st.done?"disabled":""} style="${st.done&&v===o&&o!==p.a?"border-color:var(--bad);background:var(--badbg)":""}">${o}</button>`).join("")}</div>${fix}</div>`;
+   return `<div class="part"><label for="p${i}">${p.k}</label><input type="text" id="p${i}" data-p="${i}" class="${cl}" value="${(v||"").replace(/"/g,"&quot;")}" ${p.n!==undefined?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" ${st.done?"readonly":""}>${fix}</div>`}).join("");
+ }else if(q.t==="order"){
+  body=`<p class="lab">Tap in order. Tap a placed item to remove it.</p><div class="seqbox">${st.seq.map((oi,k)=>`<button class="chip" data-rm="${k}" ${st.done?"disabled":""} style="${st.done?(q.o[oi]===q.o[k]?"border-color:var(--ok);background:var(--okbg)":"border-color:var(--bad);background:var(--badbg)"):""}">${k+1}. ${q.o[oi]}</button>`).join("")||'<span class="lab" style="margin:6px">Your order appears here</span>'}</div><div class="pool">${st.pool.map(oi=>`<button class="chip ${st.seq.includes(oi)?"used":""}" data-add="${oi}" ${st.done||st.seq.includes(oi)?"disabled":""}>${q.o[oi]}</button>`).join("")}</div>`;
+ }else{
+  body=`<label class="lab" for="sa">Type or just think your answer, then reveal.</label><textarea id="sa" ${st.done?"readonly":""}>${(st.txt||"").replace(/</g,"&lt;")}</textarea>`;
+ }
+ const hint=st.hint?`<div class="hint"><b>Hint:</b> ${q.h}</div>`:"";
+ let res="",acts="";
+ if(st.done){
+  const ok=st.ok;
+  if(q.t==="short"&&st.ok===undefined){
+   res=`<div class="res neu"><h3>Model answer</h3><p class="ma">${q.a}</p>${q.e&&q.e!==q.a?q.e:""}<span class="sl">${q.s}</span></div>`;
+   acts=`<button class="btn" data-act="self0" style="border-color:var(--bad)">Missed it</button><button class="btn pri" data-act="self1">I got it</button>`;
+  }else{
+   const head=ok?"Correct":"Not quite";
+   const ma=q.t==="short"?`<p class="ma">${q.a}</p>`:q.t==="order"?`<p class="ma">${q.o.join(" → ")}</p>`:"";
+   const over=!ok&&q.t==="fill"?`<button class="lnk" data-act="over">My answer was right (count it)</button>`:"";
+   res=`<div class="res ${ok?"ok":"bad"}"><h3>${head}</h3>${ma}${q.e}<span class="sl">${q.s}</span>${over}</div>`;
+   acts=`<button class="btn pri big" data-act="next">${R.i+1<R.qs.length?"Next stop →":"See results"}</button>`;
+  }
+ }else{
+  acts=`<button class="btn" data-act="hint" ${st.hint?"disabled":""}>Hint</button><button class="btn" data-act="skip">Skip</button><button class="btn pri" data-act="check">${q.t==="short"?"Reveal":"Check"}</button>`;
+ }
+ c.innerHTML=meta+`<div class="qt">${q.q}</div>`+body+hint+res+`<div class="acts">${acts}</div>`;
+ if(!st.done){c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}else{const r=c.querySelector(".res");if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}
+}
+function grab(){const st=R.st,q=st.q;
+ if(q.t==="fill"){st.v=st.v||[];q.p.forEach((p,i)=>{if(!p.c){const el=document.getElementById("p"+i);if(el)st.v[i]=el.value}})}
+ if(q.t==="short"){const el=$("#sa");if(el)st.txt=el.value}
+}
+const norm=s=>String(s||"").toLowerCase().replace(/[\s,$%]/g,"").replace(/[−–]/g,"-");
+function gradePart(p,v){
+ if(p.c)return v===p.a;
+ if(p.n!==undefined){const x=parseFloat(String(v||"").replace(/[,\s$%]/g,""));if(isNaN(x))return false;const tol=p.tol!==undefined?p.tol:Math.max(0.011,0.002*Math.abs(p.n));return Math.abs(x-p.n)<=tol}
+ const n=norm(v);return n===norm(p.a)||(p.x||[]).some(a=>norm(a)===n);
+}
+function check(){
+ const st=R.st,q=st.q;grab();
+ if(q.t==="mcq"||q.t==="multi"){if(!st.sel.size)return;st.ok=q.a.length===st.sel.size&&q.a.every(a=>st.sel.has(a))}
+ else if(q.t==="fill"){st.v=st.v||[];st.g=q.p.map((p,i)=>gradePart(p,st.v[i]));st.ok=st.g.every(Boolean)}
+ else if(q.t==="order"){if(st.seq.length<q.o.length)return;st.ok=st.seq.every((oi,k)=>oi===k)}
+ st.done=true;
+ if(q.t!=="short")record(st.ok);
+ draw();
+}
+function record(ok){const q=R.st.q,r=P[q.id]||{r:0,w:0};ok?r.r++:r.w++;r.last=ok?1:0;P[q.id]=r;save();R.res[R.i]=ok}
+$("#qc").addEventListener("click",e=>{
+ const st=R.st,q=st.q,b=e.target.closest("button");if(!b)return;
+ if(b.dataset.o!==undefined&&!st.done){const o=+b.dataset.o;if(q.t==="mcq"){st.sel=new Set([o])}else{st.sel.has(o)?st.sel.delete(o):st.sel.add(o)}draw();return}
+ if(b.dataset.c!==undefined&&!st.done){grab();st.v=st.v||[];st.v[+b.dataset.p]=b.dataset.c;draw();return}
+ if(b.dataset.add!==undefined){st.seq.push(+b.dataset.add);draw();return}
+ if(b.dataset.rm!==undefined){st.seq.splice(+b.dataset.rm,1);draw();return}
+ const a=b.dataset.act;
+ if(a==="hint"){grab();st.hint=true;draw()}
+ else if(a==="check")check();
+ else if(a==="skip"){R.res[R.i]=false;const r=P[q.id]||{r:0,w:0};r.w++;r.last=0;P[q.id]=r;save();next()}
+ else if(a==="self1"||a==="self0"){st.ok=a==="self1";record(st.ok);draw()}
+ else if(a==="over"){const r=P[q.id];r.w--;r.r++;r.last=1;save();R.res[R.i]=true;st.ok=true;draw()}
+ else if(a==="next")next();
+});
+function next(){R.i++;R.i<R.qs.length?render():finish()}
+function finish(){
+ show("done");
+ const n=R.res.length,r=R.res.filter(Boolean).length,missed=R.qs.filter((q,i)=>R.res[i]===false);
+ $("#dc").innerHTML=`<h2 class="tt" style="margin:0 0 4px;font-size:30px">${r} / ${n} right</h2><p class="lab">${n?Math.round(100*r/n):0}% this ride</p>
+ <div class="track">${R.res.map(x=>`<i class="${x?"ok":"bad"}"></i>`).join("")}</div>
+ ${missed.length?`<p class="lab">Missed</p><ul style="padding-left:18px;margin:0 0 14px;font-size:15px">${missed.map(q=>`<li style="margin-bottom:6px">L${q.l} · ${q.q.replace(/<[^>]+>/g," ").slice(0,90)}…</li>`).join("")}</ul>`:""}
+ <div class="acts">${missed.length?`<button class="btn pri" id="redo">Redo these ${missed.length}</button>`:""}<button class="btn" id="hm">Back to map</button></div>`;
+ $("#hm").onclick=home;
+ if(missed.length)$("#redo").onclick=()=>{R={qs:shuffle(missed),i:0,res:[]};render()};
+}
+$("#reset").onclick=()=>$("#confirm").classList.remove("hide");
+$("#cno").onclick=()=>$("#confirm").classList.add("hide");
+$("#cyes").onclick=()=>{P={};save();$("#confirm").classList.add("hide");home()};
+home();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
