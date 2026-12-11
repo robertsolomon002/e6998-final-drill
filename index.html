@@ -127,6 +127,8 @@ input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:va
   <p class="lab" style="margin-bottom:4px">Mock final</p>
   <p style="margin:0 0 10px;font-size:15px">Same format as the real exam: Section 1 = 20 MCQs (2 pts each, some select-all), Section 2 = 9 free-response (60 pts). All 10 lectures, weighted like the study guide. No hints until you submit. Score out of 100.</p>
   <button class="btn pri big" id="mgo">Start mock exam</button>
+  <button class="btn big" id="mgo2" style="margin-top:8px;border-color:var(--g);border-width:2px">Start mock exam 2</button>
+  <p class="lab" style="margin:6px 0 0">Mock 2 is a fixed paper: study-guide topics the bank covered thinly, plus reworded versions of the questions you missed.</p>
   <div id="mlast" class="lab" style="margin:8px 0 0"></div>
  </div>
  <div class="card" style="margin-top:14px">
@@ -1316,6 +1318,80 @@ o:["Gradient updates to the weights","Storing natural-language reflections on it
 a:"1) The app sends 'What's the weather in Paris?' plus a get_weather(city) tool schema. 2) The model replies with a call: get_weather({\"city\":\"Paris\"}). 3) The app executes the API and returns e.g. {\"temp\":12}. 4) The model writes 'It's 12 °C in Paris.' Failure points: wrong tool or hallucinated API, wrong/missing arguments (should ask the user), misusing the result.",h:"User → model → system → model.",e:"Key points: tools + query, name + JSON args, external execution, final answer from result.",s:"L10 p36–44; guide §10"}
 );
 
+// MOCK EXAM 2 (fixed paper): 20 MCQ + 9 free response, new ground + reworded weak spots. m2:true marks them.
+Q.push(
+// ===== Section 1 =====
+{m2:1,l:1,src:"Mock 2",tag:"Study guide",t:"mcq",q:"How does Nesterov momentum differ from classical momentum?",
+o:["It uses no velocity term","It evaluates the gradient at the look-ahead point (w − ηβv) instead of at the current w, so it corrects overshoot earlier","It doubles the learning rate","It only works with Adam"],a:[1],h:"Look before you leap.",e:"Classical: v ← βv + ∇L(w), w ← w − ηv. Nesterov computes ∇L at w − ηβv (where momentum is about to take you), giving a correction before overshooting.",s:"Guide §1"},
+{m2:1,l:1,src:"Mock 2",tag:"Study guide",t:"multi",q:"Select ALL true statements about regularization tricks.",
+o:["Early stopping halts training when validation loss starts rising","Dropout randomly zeroes units during training and is turned off at inference","Dropout is applied at inference to average predictions","L1 regularization tends to drive weights exactly to zero (sparse)"],a:[0,1,3],h:"One option describes dropout wrongly.",e:"Early stopping uses the validation curve. Dropout: training only (activations scaled by 1/(1−p)). L1 → sparsity; L2 (weight decay) → small weights.",s:"Guide §1"},
+{m2:1,l:1,src:"Mock 2",tag:"Study guide",t:"mcq",q:"BatchNorm vs LayerNorm: which is right?",
+o:["Both normalize over the batch dimension","BatchNorm normalizes each feature across the batch; LayerNorm normalizes across the features of a single token, so it doesn't depend on batch size (used in transformers)","LayerNorm needs large batches","BatchNorm is used per token in GPT"],a:[1],h:"Which axis?",e:"LayerNorm statistics come from one example's d features → works for batch size 1 and variable-length sequences.",s:"Guide §1; L2"},
+{m2:1,l:1,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Why does a deep network with sigmoid activations train slowly?",
+o:["Sigmoid is expensive","Sigmoid saturates (gradient ≤ 0.25, near 0 for large |x|), so gradients vanish through many layers; ReLU avoids saturation for x > 0","Sigmoid outputs are negative","Sigmoid has no derivative"],a:[1],h:"Max of σ'(x).",e:"σ'(x) = σ(1−σ) ≤ 0.25 → products shrink layer by layer. Also: without any nonlinearity, stacked layers collapse into one linear map.",s:"Guide §1"},
+{m2:1,l:2,src:"Mock 2",tag:"Study guide",t:"mcq",q:"word2vec vs ELMo embeddings?",
+o:["Both are contextual","word2vec gives one static vector per word type; ELMo gives contextual vectors from a bidirectional LSTM LM (task-weighted sum of all layers)","ELMo is a transformer","word2vec uses attention"],a:[1],h:"'bank' in two sentences.",e:"Static: 'bank' has one vector everywhere. ELMo: separately trained forward and backward LSTMs, concatenated; representation depends on the sentence.",s:"L2; guide §3"},
+{m2:1,l:2,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Why divide QKᵀ by √d_k?",
+o:["To make attention causal","Dot products grow with d_k; large logits saturate the softmax (near one-hot) → tiny gradients. Scaling keeps variance ~1 and gradients healthy","To save memory","To normalize V"],a:[1],h:"Variance of a sum of d_k products.",e:"If q, k entries have unit variance, q·k has variance d_k. Dividing by √d_k restores unit variance.",s:"L2; guide §3"},
+{m2:1,l:2,src:"Mock 2",tag:"Study guide",t:"mcq",q:"RoPE vs sinusoidal positional encoding?",
+o:["Same thing","Sinusoidal adds a fixed position vector to the token embedding; RoPE rotates Q and K by position-dependent angles so q·k depends on the RELATIVE offset","RoPE is learned absolute embeddings","RoPE is concatenated to V"],a:[1],h:"Add vs rotate.",e:"Self-attention is permutation-invariant, so position must be injected: sinusoidal / learned absolute (added) or RoPE (rotation of Q, K → relative position).",s:"L2; guide §3"},
+{m2:1,l:2,src:"Mock 2",tag:"Study guide",t:"mcq",q:"A sparse MoE layer has 8 expert FFNs with top-2 routing. Per token, how many experts run?",
+o:["8","2","1","4"],a:[1],h:"Top-k.",e:"The router picks the top-2 experts per token per layer: total parameters ≈ 8 FFNs, compute ≈ 2 FFNs. Dense = all parameters active.",s:"L2; guide §3"},
+{m2:1,l:4,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Self-consistency prompting differs from plain CoT because it…",
+o:["Uses greedy decoding","Samples several reasoning chains (temperature > 0) and majority-votes the final answers","Fine-tunes on chains","Retrieves documents"],a:[1],h:"Many paths, one vote.",e:"Wang et al.: diverse reasoning paths, aggregate by majority. Costs k× compute.",s:"Guide §4"},
+{m2:1,l:4,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Inserting a node into HNSW: which is correct?",
+o:["It is inserted into every layer","Its top layer is drawn at random (exponentially decaying probability), and it is linked to its M nearest neighbours in each layer from that level down to layer 0","It is linked only in the top layer","Its layer equals its insertion order"],a:[1],h:"Like a skip list.",e:"Most nodes live only in layer 0; few reach high layers. Search: greedy in the top layer, drop a level when no neighbour improves, finish in layer 0 → O(log N).",s:"L4 slides 106–110; guide §5"},
+{m2:1,l:5,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Max representable magnitude: FP16 vs BF16?",
+o:["FP16 ≈ 3.4e38, BF16 ≈ 65,504","FP16 ≈ 65,504; BF16 ≈ 3.4e38 (same 8-bit exponent as FP32)","Both 65,504","Both 3.4e38"],a:[1],h:"Exponent bits decide range.",e:"FP16 1|5|10 → max 65,504. BF16 1|8|7 → FP32's range with less precision → fewer overflows in training.",s:"L5 slides 35–38; guide §6"},
+{m2:1,l:5,src:"Mock 2",t:"mcq",q:"FSDP's sharding factor set to 1 behaves like…",
+o:["Full sharding","DDP (full replication on each GPU)","Pipeline parallelism","CPU offload"],a:[1],h:"1 = no sharding.",e:"Sharding factor 1 = full replication (DDP); = #GPUs → full sharding (ZeRO-3); in between → hybrid sharding.",s:"L5 slide 64"},
+{m2:1,l:6,src:"Mock 2",tag:"Study guide",t:"multi",q:"Select ALL correctly classified PEFT methods.",
+o:["BitFit (train only biases) → Selective","Prefix tuning → Additive","QLoRA → Reparameterization","Adapters → Selective","LoRA → Additive"],a:[0,1,2],h:"Adapters add layers; LoRA reparameterizes ΔW.",e:"Selective: BitFit. Reparameterization: LoRA, QLoRA (4-bit base + LoRA). Additive: adapters, prompt/prefix tuning.",s:"L6 slides 67–73; guide §7"},
+{m2:1,l:7,src:"Mock 2",tag:"Study guide",t:"mcq",q:"vLLM runs out of KV blocks and preempts a request. Which recovery does vLLM prefer and why?",
+o:["Swap, because PCIe is fast","Recomputation: the request's tokens can be re-prefilled in parallel quickly, whereas swapping many small blocks has high transfer overhead","Drop the request","Shrink the block size"],a:[1],h:"Slide: 'surprisingly fast'.",e:"Whole requests are preempted (all-or-nothing). Swap = copy blocks to CPU RAM; recompute = redo prefill on resume. vLLM: recompute when possible, FCFS.",s:"L7 slides 61–63; guide §9"},
+{m2:1,l:7,src:"Mock 2",tag:"Study guide",t:"mcq",q:"SGLang schedules requests longest-shared-prefix-first. What's the risk?",
+o:["Lower hit rate","Starvation: requests whose prefix isn't popular can wait indefinitely","More GPU memory","Wrong outputs"],a:[1],h:"Stated limitation.",e:"It maximizes cache hit rate (a DFS of the radix tree) but is unfair; fair scheduling is future work.",s:"L7 slides 85, 93; guide §9"},
+{m2:1,l:8,src:"Mock 2",t:"mcq",q:"Why does BLEU include a brevity penalty?",
+o:["To penalize long outputs","BLEU is precision-based, so a very short output with a few correct words would score high; the penalty lowers scores for outputs shorter than the reference","To handle synonyms","To weight 4-grams"],a:[1],h:"Precision alone rewards saying little.",e:"BLEU = BP × geometric mean of clipped n-gram precisions (n = 1..4). Clipping stops 'the the the' from scoring.",s:"L8 p30"},
+{m2:1,l:9,src:"Mock 2",tag:"Study guide",t:"mcq",q:"In Constitutional AI, what replaces most human preference labels?",
+o:["A larger human team","RLAIF: the model itself judges which response better follows the written constitution, and those AI preferences train the reward model","Random labels","BLEU scores"],a:[1],h:"AI feedback.",e:"SL stage: critique → revise against principles → fine-tune. RL stage: AI-labelled comparisons → reward model → RL.",s:"L9 p98–111; guide §8"},
+{m2:1,l:9,src:"Mock 2",tag:"Study guide",t:"multi",q:"Select ALL true about reward hacking and DPO.",
+o:["Reward hacking = maximizing the reward model's score without the intended behaviour","The KL penalty −β·KL(π_θ‖π_ref) keeps the policy near a frozen reference","DPO trains a separate reward model first","DPO optimizes directly on preference pairs with a log-ratio loss against a reference model"],a:[0,1,3],h:"DPO skips one component.",e:"DPO has no reward model and no PPO loop: L = −log σ(β[log π_θ/π_ref (y_w) − log π_θ/π_ref (y_l)]).",s:"L9 p79–91; guide §8"},
+{m2:1,l:10,src:"Mock 2",tag:"Study guide",t:"mcq",q:"Function calling: in which step is the API actually executed, and by whom?",
+o:["Step 2, by the model","Step 3, by the application/system (user side), after the model emits the function name + JSON arguments","Step 1, by the user typing","Step 4, by the model"],a:[1],h:"The model only proposes.",e:"1 user gives tools + query → 2 model picks function + args → 3 system executes → 4 model writes the final answer.",s:"L10 p36–41; guide §10"},
+{m2:1,l:10,src:"Mock 2",tag:"Study guide",t:"mcq",q:"An agent plans the whole tool chain up front with placeholders (#E1, #E2), runs all tools, then a solver writes the answer. This is…",
+o:["ReAct","Reflexion","ReWOO","Supervisor"],a:[2],h:"Reasoning WithOut Observation.",e:"ReWOO saves tokens/LLM calls vs ReAct (no re-prompting after every observation). Reflexion = verbal self-reflection in memory, then retry. Supervisor = router over specialist agents.",s:"Guide §10"},
+
+// ===== Section 2 =====
+{m2:2,l:1,src:"Mock 2",tag:"SGD focus",t:"fill",q:"Async SGD with a parameter server starting at version 50. Workers computed their first gradients on: W1 → v50, W2 → v50, W3 → v49. Arrival order: W1 (makes v51), W2 (v52), W3 (v53), then W1 again (it pulled v51 right after its first push).<br>Staleness = PS version at update − version the gradient was computed on.",
+p:[{k:"Staleness of update 1 (W1)",a:"0",n:0},{k:"Update 2 (W2)",a:"1",n:1},{k:"Update 3 (W3)",a:"3",n:3},{k:"Update 4 (W1 again)",a:"2",n:2},{k:"Mean staleness",a:"1.5",n:1.5},{k:"With K = P, K-sync SGD is the same as Sync SGD",a:"True",c:["True","False"]},{k:"K-batch async with K = 1 is the same as Async",a:"True",c:["True","False"]},{k:"Sync-family variants can have stale gradients",a:"False",c:["True","False"]}],
+h:"'At update' means the version just before applying it. W1's second gradient was computed on v51.",e:"50−50 = 0, 51−50 = 1, 52−49 = 3, 53−51 = 2 → mean 1.5. Sync variants cancel/restart stragglers, so no staleness; the async family collapses to Async at K = 1.",s:"L1 slides 83–86"},
+{m2:2,l:1,src:"Mock 2",tag:"Study guide",t:"fill",q:"Gradient sync for a model with N = 100 MB of gradients on P = 8 workers. Then scaling: one iteration takes 0.50 s on 1 GPU and 0.625 s on 8 GPUs (same per-GPU batch).",
+p:[{k:"Parameter server total traffic 2N(P−1) (MB)",a:"1400",n:1400},{k:"Ring all-reduce traffic per process 2N(P−1)/P (MB)",a:"175",n:175},{k:"Scaling efficiency T(1)/T(8)",a:"0.8",n:0.8},{k:"Throughput speedup with 8 GPUs (×)",a:"6.4",n:6.4}],
+h:"Speedup = n × scaling efficiency.",e:"PS: 2·100·7 = 1,400 MB (grows with P). Ring: 1,400/8 = 175 MB per process (≈ 2N, independent of P). 0.5/0.625 = 0.8 → 8 × 0.8 = 6.4×.",s:"L1 distributed-training slides (PS vs ring, scaling); guide §2"},
+{m2:2,l:4,src:"Mock 2",tag:"NSW/HNSW",t:"fill",q:"NSW, M = 2. Insert in order: P(2,2), Q(8,2), R(4,6), S(3,3), T(7,5), U(1,7). Each node links to its 2 nearest already-inserted nodes. Then search for q = (2,6) from entry Q.<br>Write neighbour pairs alphabetically, e.g. 'PQ'.",
+p:[{k:"R links to",a:"PQ",x:["QP","P,Q"]},{k:"S links to",a:"PR",x:["RP","P,R"]},{k:"T links to",a:"QR",x:["RQ","Q,R"]},{k:"U links to",a:"RS",x:["SR","R,S"]},{k:"Search: first hop from Q",a:"R"},{k:"Search ends at",a:"U"},{k:"Distance of result (2 dp)",a:"1.41",n:1.41}],
+h:"R: P 4.47, Q 5.66. S: P 1.41, R 3.16. T: Q 3.16, R 3.16 (S 4.47). U: R 3.16, S 4.47. From q: P 4.0, Q 7.21, R 2.0, S 3.16, T 5.10, U 1.41.",e:"Q's neighbours P (4.0), R (2.0), T (5.10) → R. R's neighbours include U (1.41) → U. U's neighbours R, S are farther → stop at U, the true NN.",s:"L4 slides 88–105; guide §5"},
+{m2:2,l:5,src:"Mock 2",t:"fill",q:"Compute-optimal training. A 10B-parameter model, Chinchilla rule (20 tokens/param). Use training compute C ≈ 6·N·D FLOPs (given). 1 PF/s-day = 8.64×10¹⁹ FLOPs.",
+p:[{k:"Tokens D (billions)",a:"200",n:200},{k:"Compute C (×10²² FLOPs, 1 dp)",a:"1.2",n:1.2},{k:"PF/s-days (1 dp)",a:"138.9",n:138.9,tol:0.2},{k:"FP32 + Adam training memory at 24 B/param (GB)",a:"240",n:240}],
+h:"6 × 10¹⁰ × 2×10¹¹.",e:"D = 200B. C = 1.2×10²² FLOPs. /8.64×10¹⁹ = 138.9 PF/s-days. 24 × 10 = 240 GB.",s:"L5 slides 30–32, 68–77; guide §6"},
+{m2:2,l:7,src:"Mock 2",tag:"Study guide",t:"fill",q:"KV cache (weak spot, new numbers). A model with L = 48 layers, d_model = 6144, FP16. Remember the factor 2 (K and V) AND the factor L.",
+p:[{k:"Bytes per token = 2·L·d·bytes",a:"1179648",n:1179648},{k:"MB per token (2 dp)",a:"1.18",n:1.18},{k:"GB for a 1,000-token sequence (2 dp)",a:"1.18",n:1.18},{k:"PagedAttention blocks (size 16) for 1,000 tokens",a:"63",n:63},{k:"Wasted slots in the last block",a:"8",n:8}],
+h:"2 × 48 × 6144 × 2.",e:"1,179,648 B ≈ 1.18 MB/token → 1.18 GB per 1,000 tokens. ⌈1000/16⌉ = 63 blocks = 1,008 slots → 8 wasted.",s:"L7 slides 7, 40–53; guide §9"},
+{m2:2,l:7,src:"Mock 2",tag:"Study guide",t:"fill",q:"Sharing. (a) Beam search with 4 beams over a 100-token prompt, block size 16: prompt blocks only; full blocks are shared, the partially filled last block is copied on write per beam. (b) RadixAttention: 4 requests arrive with an empty cache, each = the same 500-token prefix + 50 unique tokens.",
+p:[{k:"(a) Blocks per prompt copy",a:"7",n:7},{k:"(a) Blocks without sharing",a:"28",n:28},{k:"(a) Blocks with sharing",a:"10",n:10},{k:"(a) Saving (%, 1 dp)",a:"64.3",n:64.3,tol:0.06},{k:"(b) Cache hit rate (%, 1 dp)",a:"68.2",n:68.2,tol:0.06}],
+h:"100 = 6 full blocks + 1 block of 4. Hit rate = cached prompt tokens / all prompt tokens; the first request finds nothing.",e:"(a) 4 × 7 = 28; shared 6 + 4 private last blocks = 10; saved 18/28 = 64.3%. (b) Cached 3 × 500 = 1,500 of 4 × 550 = 2,200 → 68.2%.",s:"L7 slides 54–60, 85; guide §9"},
+{m2:2,l:8,src:"Mock 2",t:"fill",q:"ROSCOE (weak spot). Hypothesis steps h1..h3, source s1..s3.<br>Step–step contradiction: p(h2,h1) = 0.15, p(h3,h1) = 0.6, p(h3,h2) = 0.25.<br>Step–source contradiction: h1: 0.05, 0.2, 0.1; h2: 0.45, 0.1, 0.3; h3: 0.05, 0.05, 0.12.<br>Also: TravelPlanner, 4 plans × 5 constraints pass 5, 5, 4, 3.",
+p:[{k:"Self-consistency",a:"0.4",n:0.4,tol:0.002},{k:"Source-consistency",a:"0.55",n:0.55,tol:0.002},{k:"Micro pass rate",a:"0.85",n:0.85,tol:0.002},{k:"Macro pass rate",a:"0.5",n:0.5,tol:0.002}],
+h:"Consistency = 1 − MAX contradiction. Micro = constraints, macro = whole plans.",e:"Self = 1 − 0.6 = 0.4. Source = 1 − 0.45 = 0.55. Micro = 17/20 = 0.85. Macro = 2/4 = 0.5.",s:"L8 p41, 49"},
+{m2:2,l:9,src:"Mock 2",tag:"Study guide",t:"fill",q:"GRPO + PPO (weak spot). (a) A group of 4 answers gets rewards 1, 1, 1, 0. Â = (r − mean)/std with population std. (b) PPO clip, ε = 0.2: L = min(r·Â, clip(r, 0.8, 1.2)·Â).",
+p:[{k:"(a) Mean",a:"0.75",n:0.75},{k:"(a) Std (3 dp)",a:"0.433",n:0.433,tol:0.002},{k:"(a) Â for a reward-1 answer (2 dp)",a:"0.58",n:0.58},{k:"(a) Â for the reward-0 answer (2 dp)",a:"-1.73",n:-1.73},{k:"(b) r = 1.3, Â = 0.58 (3 dp)",a:"0.696",n:0.696,tol:0.002},{k:"(b) r = 0.6, Â = −1.73 (3 dp)",a:"-1.384",n:-1.384,tol:0.002}],
+h:"std = √0.1875. Clip first, then take the smaller product.",e:"(a) 0.25/0.433 = 0.58; −0.75/0.433 = −1.73. (b) min(0.754, 1.2·0.58 = 0.696) = 0.696. min(0.6·(−1.73) = −1.038, 0.8·(−1.73) = −1.384) = −1.384.",s:"L9 p59–68, 118–120; guide §8"},
+{m2:2,l:10,src:"Mock 2",t:"fill",q:"Tool learning (weak spot). Match each description, then apply Toolformer's filter with τ = 1.0.",
+p:[{k:"Model writes a Python program; an interpreter computes the answer",a:"PAL",c:["TALM","PAL","Toolformer","Gorilla"]},{k:"Model annotates its own text with API calls and keeps calls that lower future-token loss",a:"Toolformer",c:["TALM","PAL","Toolformer","Gorilla"]},{k:"Fine-tuned LLaMA-7B on APIBench, retriever-aware, evaluated by AST sub-tree matching",a:"Gorilla",c:["TALM","PAL","Toolformer","Gorilla"]},{k:"Text-to-text tool interface bootstrapped with iterative self-play",a:"TALM",c:["TALM","PAL","Toolformer","Gorilla"]},{k:"Usefulness when L_no-call = 3.1, L_call-no-result = 2.6, L_call-with-result = 1.9",a:"0.7",n:0.7},{k:"Keep this call?",a:"No",c:["Yes","No"]}],
+h:"Usefulness = min(L_no-call, L_no-result) − L_with-result.",e:"PAL = program; Toolformer = self-supervised API annotation; Gorilla = APIBench + AST; TALM = self-play. min(3.1, 2.6) − 1.9 = 0.7 < 1.0 → discard.",s:"L10 p13–53"}
+);
+
 </script>
 <script>
 {
@@ -1337,7 +1413,7 @@ const saveCfg=()=>{try{localStorage.setItem(KEY+"-cfg",JSON.stringify(cfg))}catc
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const isQ=q=>q.src.startsWith("Quiz");const isShort=q=>q.t==="short"||q.t==="fill";
 function pool(){
- return Q.filter(q=>cfg.L[q.l]
+ return Q.filter(q=>!q.m2&&cfg.L[q.l]
   &&(cfg.t==="all"||(cfg.t==="mc"?!isShort(q):isShort(q)))
   &&(cfg.s==="all"||(cfg.s==="sgd"?/sgd|sync|stale/i.test(q.q+(q.tag||"")):cfg.s==="quiz"?isQ(q):!isQ(q)))
   &&(cfg.w==="all"||(cfg.w==="miss"?(P[q.id]&&P[q.id].last===0):!P[q.id])));
@@ -1482,31 +1558,35 @@ if(M&&M.ids.some(id=>!byId[id]))M=null;
 function stopTick(){if(tick){clearInterval(tick);tick=null}}
 const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 function pickN(arr,n){return shuffle(arr).slice(0,n)}
-function buildMock(){
- const used=new Set(),ids=[];
+function buildMock(kind){
+ const used=new Set(),ids=[];let all;
+ if(kind===2){all=shuffle(Q.filter(q=>q.m2===1).map(q=>q.id)).concat(Q.filter(q=>q.m2===2).map(q=>q.id))}else{
  // Section 1: MCQ / select-all
- Object.entries(MCQ_PLAN).forEach(([l,n])=>{const c=Q.filter(q=>q.l===+l&&(q.t==="mcq"||q.t==="multi"));pickN(c,n).forEach(q=>{ids.push(q.id);used.add(q.id)})});
+ Object.entries(MCQ_PLAN).forEach(([l,n])=>{const c=Q.filter(q=>!q.m2&&q.l===+l&&(q.t==="mcq"||q.t==="multi"));pickN(c,n).forEach(q=>{ids.push(q.id);used.add(q.id)})});
  const s1=shuffle(ids.splice(0));
  // Section 2: free response (mostly calculations)
  const s2=FR_SLOTS.map(sl=>{
-  let c=Q.filter(q=>sl.l.includes(q.l)&&(q.t==="fill"||q.t==="short")&&!used.has(q.id));
+  let c=Q.filter(q=>!q.m2&&sl.l.includes(q.l)&&(q.t==="fill"||q.t==="short")&&!used.has(q.id));
   if(sl.sgd){const g=c.filter(q=>/sgd|sync|stale/i.test(q.q+(q.tag||"")));if(g.length)c=g}
   const fills=c.filter(q=>q.t==="fill"),shorts=c.filter(q=>q.t==="short");
   const pool=(Math.random()<0.8&&fills.length)||!shorts.length?fills:shorts;
   const q=pool[Math.random()*pool.length|0];used.add(q.id);return q.id});
- const all=s1.concat(s2);
- M={ids:all,ord:all.map(id=>{const q=byId[id];return (q.t==="mcq"||q.t==="multi")?(q.ns?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i))):null}),
+ all=s1.concat(s2);}
+ M={kind:kind||1,ids:all,ord:all.map(id=>{const q=byId[id];return (q.t==="mcq"||q.t==="multi")?(q.ns?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i))):null}),
   ans:all.map(()=>({})),start:Date.now(),end:null,sub:false,mark:{},cur:0};
  msave();
 }
 function mockHome(){
  const b=$("#mgo");if(!b)return;
- if(M&&!M.sub){b.textContent=`Resume mock exam · ${fmt(Date.now()-M.start)} in`}else b.textContent="Start mock exam";
+ const b2=$("#mgo2");
+ b.textContent=(M&&!M.sub&&M.kind!==2)?`Resume mock exam 1 · ${fmt(Date.now()-M.start)} in`:"Start mock exam 1 (random)";
+ b2.textContent=(M&&!M.sub&&M.kind===2)?`Resume mock exam 2 · ${fmt(Date.now()-M.start)} in`:"Start mock exam 2 (new topics + weak spots)";
  let last="";try{last=localStorage.getItem(MKEY+"-last")||""}catch(e){}
  $("#mlast").innerHTML=(M&&M.sub?`<button class="lnk" id="mview" style="min-height:0">Review last mock</button> · `:"")+(last?`Recent scores: ${last}`:"Timer counts up; real exams usually allow ~2 min per MCQ and ~8 per free-response.");
  const v=$("#mview");if(v)v.onclick=e=>{e.stopPropagation();mresults()};
 }
-$("#mgo").onclick=()=>{if(!M||M.sub)buildMock();mrender()};
+$("#mgo").onclick=()=>{if(!M||M.sub||M.kind===2)buildMock(1);mrender()};
+$("#mgo2").onclick=()=>{if(!M||M.sub||M.kind!==2)buildMock(2);mrender()};
 $("#mquit").onclick=()=>{mgrab();msave();home()};
 function startTick(){stopTick();const f=()=>{$("#mtime").textContent=fmt(Date.now()-M.start)};f();tick=setInterval(f,1000)}
 function mrender(){
@@ -1559,17 +1639,17 @@ function mresults(fresh){
  const byL={};M.ids.forEach((id,k)=>{const q=byId[id],mx=k<20?2:FRPTS;byL[q.l]=byL[q.l]||[0,0];byL[q.l][0]+=score(k);byL[q.l][1]+=mx});
  const weak=Object.entries(byL).filter(([l,[g,m]])=>g/m<0.6).map(([l])=>"L"+l);
  const head=`<h2 class="tt" style="margin:0 0 4px;font-size:34px"><span id="mtot">${tot.toFixed(1)}</span> / 100</h2>
- <p class="lab">Section 1: ${s1.toFixed(0)}/40 · Section 2: ${s2.toFixed(1)}/60 · time ${fmt(M.end-M.start)}</p>
+ <p class="lab">${M.kind===2?"Mock 2 · ":""}Section 1: ${s1.toFixed(0)}/40 · Section 2: ${s2.toFixed(1)}/60 · time ${fmt(M.end-M.start)}</p>
  ${unm?`<p class="hint" style="margin-top:0">${unm} short answer${unm>1?"s are":" is"} unmarked (counted as 0). Mark ${unm>1?"them":"it"} below.</p>`:""}
  ${weak.length?`<p style="font-size:15px">Under 60% on: <b>${weak.join(", ")}</b>. Drill those lines next.</p>`:""}
- <div class="acts"><button class="btn pri" id="mnew">New mock exam</button><button class="btn" id="mhome">Back to map</button></div>`;
+ <div class="acts"><button class="btn pri" id="mnew">New random mock</button><button class="btn" id="mhome">Back to map</button></div>`;
  const rows=M.ids.map((id,k)=>{const q=byId[id],a=M.ans[k],mx=k<20?2:FRPTS,sc=score(k);let det="";
   if(q.t==="mcq"||q.t==="multi"){const s=new Set(a.sel||[]),ans=new Set(q.a);det=M.ord[k].map((oi,j)=>{const cl=ans.has(oi)?"ok":s.has(oi)?"bad":"";return `<div class="rvo ${cl}">${"ABCDEFGH"[j]}. ${q.o[oi]}${s.has(oi)?" ← your pick":""}${ans.has(oi)?" ✓":""}</div>`}).join("")}
   else if(q.t==="fill"){det=q.p.map((p,j)=>{const v=(a.v||[])[j]||"",g=gradePart(p,v);return `<div class="rvo ${g?"ok":"bad"}">${p.k}: <b>${v||"—"}</b>${g?" ✓":` → ${p.a}`}</div>`}).join("")+(sc<mx-1e-6?`<button class="lnk" data-ov="${k}">My answers were right (give full credit)</button>`:"")}
   else{const mk=M.mark[k];det=`<div class="rvo">${a.txt?a.txt.replace(/</g,"&lt;"):"<i>blank</i>"}</div><p class="ma" style="margin:8px 0 4px">Model answer</p><div class="rvo ok">${q.a}</div><div class="acts" style="margin-top:8px">${[[0,"0"],[0.5,"Half"],[1,"Full"]].map(([v,t])=>`<button class="btn ${mk===v?"pri":""}" data-mk="${k}" data-v="${v}">${t}</button>`).join("")}</div>`}
   return `<div class="rv"><div class="meta"><span class="rd" style="background:${LC[q.l]}">L${q.l}</span><span>Q${k+1} · ${k<20?"Sec 1":"Sec 2"}</span><span class="tag ${isQ(q)?"quiz":""}">${q.src}</span><span class="sp"></span><span class="pts" style="color:${sc>=mx-1e-6?"var(--ok)":sc>0?"var(--ink)":"var(--bad)"}">${(+sc.toFixed(2))}/${+mx.toFixed(2)}</span></div><div class="qt" style="font-size:16px">${q.q}</div>${det}<div class="res neu" style="margin-top:8px">${q.e||""}<span class="sl">${q.s}</span></div></div>`}).join("");
  $("#mr").innerHTML=head+`<p class="lab" style="margin-top:18px">Review</p>`+rows;
- $("#mnew").onclick=()=>{buildMock();mrender()};
+ $("#mnew").onclick=()=>{buildMock(1);mrender()};
  $("#mhome").onclick=home;
 }
 $("#mr").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
