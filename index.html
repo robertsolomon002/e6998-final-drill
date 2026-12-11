@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Final Drill">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#00463c">
-<title>Final Drill L1–L6</title>
-<meta name="claude:search" content="A phone-friendly study drill for an LLM systems course final, covering lectures 1 to 6. You pick lectures and question types, then answer multiple-choice, select-all, ordering, calculation and short-answer questions with hints, explanations and slide references. Styled like a subway line map with coloured line roundels; tracks misses so you can redo them.">
+<title>Final Drill L1–L10</title>
+<meta name="claude:search" content="A phone-friendly study drill for an LLM systems course final, covering lectures 1 to 10, with a timed mock exam. You pick lectures and question types, then answer multiple-choice, select-all, ordering, calculation and short-answer questions with hints, explanations and slide references. Styled like a subway line map with coloured line roundels; tracks misses so you can redo them.">
 <style>
 /*
 VOICE: calm, quick, study-on-the-train; no fluff, big tap targets.
@@ -23,7 +23,7 @@ LAYOUT: single column, max 640px, thumb-reachable buttons pinned at the bottom o
 --g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
 --bg:light-dark(#f3f6f1,#0b1714);--card:light-dark(#ffffff,#13241f);--ink:light-dark(#10201c,#e9f2ee);--mute:light-dark(#5b6b66,#9fb3ab);--line:light-dark(#dde5e0,#24372f);
 --ok:light-dark(#0f7a4a,#5fd39a);--okbg:light-dark(#e3f5ea,#123425);--bad:light-dark(#c2412f,#ff8a76);--badbg:light-dark(#fde9e5,#3a1d17);
---L1:#e2a400;--L2:#2f6fd6;--L3:#c2399a;--L4:#109a83;--L5:#e5602e;--L6:#7b52c7}
+--L1:#e2a400;--L2:#2f6fd6;--L3:#c2399a;--L4:#109a83;--L5:#e5602e;--L6:#7b52c7;--L7:#0a86b0;--L8:#8a6a14;--L9:#d0405e;--L10:#56606e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -94,13 +94,15 @@ input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:va
 .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts .btn{flex:1 1 30%}
 .hide{display:none!important}
 .foot{font-size:13px;color:var(--mute);text-align:center;margin:8px 0 24px}
+.pal{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}.pal button{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:none;color:inherit;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;padding:0}.pal button.ans{background:var(--lime);color:#173d10;border-color:transparent}.pal button.cur{outline:2.5px solid var(--ink);outline-offset:1px}.pal .gap{width:100%;height:0}
+.timer{font:700 18px "Inter Tight",Inter,sans-serif}.mockc{border:2px solid var(--g)}.rv{border-top:1px solid var(--line);padding:14px 0}.rv:first-child{border-top:0}.pts{font-weight:700}.rvo{font-size:15px;margin:4px 0;padding:6px 10px;border-radius:8px}.rvo.ok{background:var(--okbg)}.rvo.bad{background:var(--badbg)}
 .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
 @media (prefers-reduced-motion:no-preference){.card.in{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap" style="padding:0">
-<h1 id="ttl">Final drill: lectures 1–6</h1>
+<h1 id="ttl">Final drill: lectures 1–10</h1>
 <p id="sub">COMS E6998 · past quiz questions + new ones · works offline from your home screen</p>
 </div></header>
 <main class="wrap">
@@ -121,19 +123,35 @@ input.ok{border-color:var(--ok);background:var(--okbg)}input.bad{border-color:va
   <div class="seg" id="nsel"></div>
  </div>
  <button class="btn pri big" id="go">Start</button>
+ <div class="card mockc" style="margin-top:14px">
+  <p class="lab" style="margin-bottom:4px">Mock final</p>
+  <p style="margin:0 0 10px;font-size:15px">Same format as the real exam: Section 1 = 20 MCQs (2 pts each, some select-all), Section 2 = 9 free-response (60 pts). All 10 lectures, weighted like the study guide. No hints until you submit. Score out of 100.</p>
+  <button class="btn pri big" id="mgo">Start mock exam</button>
+  <div id="mlast" class="lab" style="margin:8px 0 0"></div>
+ </div>
  <div class="card" style="margin-top:14px">
   <p class="lab">Your progress (saved on this phone)</p>
   <div class="stats" id="stats"></div>
   <div id="perl" style="margin-top:12px"></div>
   <div class="row" style="margin-top:6px"><span class="sp"></span><button class="lnk" id="reset">Reset progress</button></div>
  </div>
- <p class="foot">Slide numbers are the printed bottom-right numbers (L1 = PDF page + 3 after slide 22; L2, L4–L6 = PDF page; L3 = PowerPoint order).</p>
+ <p class="foot">Slide numbers are the printed bottom-right numbers (L1 = PDF page + 3 after slide 22; L2, L4–L6 = PDF page; L3 = PowerPoint order; L7 = page, +3 from p103). L8–L10 print no numbers: PDF pages (p).</p>
 </section>
 
 <section id="quiz" class="hide">
  <div class="row" style="margin-bottom:10px"><button class="lnk" id="quit">← End ride</button><span class="sp"></span><span id="cnt" class="lab" style="margin:0"></span></div>
  <div class="track" id="track"></div>
  <div class="card in" id="qc"></div>
+</section>
+
+<section id="mock" class="hide">
+ <div class="row" style="margin-bottom:10px"><button class="lnk" id="mquit">← Save &amp; exit</button><span class="sp"></span><span class="timer" id="mtime">0:00</span></div>
+ <div class="pal" id="mpal"></div>
+ <div class="card in" id="mc"></div>
+</section>
+
+<section id="mres" class="hide">
+ <div class="card" id="mr"></div>
 </section>
 
 <section id="done" class="hide">
@@ -1003,12 +1021,307 @@ h:"P divides by generated count, R by reference count.",e:"R1: 4 matches → P 4
 o:["Exact match of the full sentence","The longest common subsequence (in order, not necessarily contiguous)","The longest common substring (contiguous)","Embedding similarity"],a:[1],h:"Subsequence, not substring.",e:"ROUGE-L: P = LCS/|gen|, R = LCS/|ref|, F1 harmonic mean. Words must keep order but can have gaps.",s:"Guide §7"}
 );
 
+// LECTURE 7 (serving: batching, KV cache, PagedAttention/vLLM, SGLang, DistServe, S-LoRA). Slide no. = PDF page up to 102; printed = page + 3 after.
+Q.push(
+// ---------- Past quiz ----------
+{l:7,src:"Quiz 4 Q15",t:"mcq",q:"Primary challenge that makes serving LLMs surprisingly slow?",
+o:["GPU hardware limitations","Model parameter size","Network bandwidth","Sequential dependency between output tokens"],a:[3],h:"Token t+1 needs token t.",e:"Autoregressive decoding generates one token per step, so the GPU's parallelism is underused. Batching requests is the fix, but KV-cache memory limits batch size.",s:"L7 slides 4–6"},
+{l:7,src:"Quiz 4 Q16",t:"mcq",q:"Which batching technique keeps the GPU busy by inserting new sequences when others finish?",
+o:["Continuous batching","Static batching","Dynamic batching","Parallel batching"],a:[0],h:"Orca, iteration-level scheduling.",e:"Continuous batching swaps a new request in as soon as one emits END, so nobody waits for the longest sequence.",s:"L7 slides 10–13"},
+{l:7,src:"Quiz 4 Q17",t:"mcq",q:"KV cache memory per token for a 13B model is about…",
+o:["500 KB","100 KB","5 MB","1 MB"],a:[3],h:"'Numbers every LLM developer should know'.",e:"~1 MB per token (exact for OPT-13B: 2·40·5120·2 B ≈ 0.82 MB).",s:"L7 slides 7, 40, 178"},
+{l:7,src:"Quiz 4 Q18",t:"multi",q:"Which are true about PagedAttention? Select ALL.",
+o:["It divides KV cache space into fixed-size blocks","It enables sharing of prompt blocks across samples","It eliminates all internal fragmentation","It typically works best with a block size of 16"],a:[0,1,3],h:"Waste can still happen somewhere.",e:"Internal fragmentation remains in the LAST block of each sequence (< 1 block). External fragmentation is gone.",s:"L7 slides 46–58"},
+{l:7,src:"Quiz 4 Q19",t:"mcq",q:"What happens when the system runs out of KV block memory?",
+o:["GPU memory expands automatically","Request preemption and recovery","The request is dropped","Switch to CPU processing"],a:[1],h:"Like an OS evicting a process.",e:"Preempt whole requests (free their blocks), then recover by swapping to CPU memory or recomputing. vLLM prefers recomputation with FCFS.",s:"L7 slides 61–63"},
+{l:7,src:"Quiz 4 Q20",t:"mcq",q:"Primary difference between vLLM and S-LoRA in handling LoRA adapters?",
+o:["vLLM merges adapters into the base model while S-LoRA stores them in main memory","S-LoRA handles only a few adapters while vLLM handles thousands","vLLM uses CPU memory while S-LoRA uses only GPU memory","S-LoRA needs more GPU memory than vLLM"],a:[0],h:"Thousands of adapters on one GPU.",e:"S-LoRA keeps adapters in host memory, fetches them on demand, pages adapters + KV together and batches different adapters with custom kernels (up to 4× throughput).",s:"L7 slide 157 (printed 160)"},
+
+// ---------- Prefill / decode / metrics ----------
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Prefill vs decode.",
+p:[{k:"Phase that processes the whole prompt in parallel",a:"Prefill",c:["Prefill","Decode"]},{k:"Phase that is memory-bandwidth-bound (1 token/step, reads all weights + KV)",a:"Decode",c:["Prefill","Decode"]},{k:"TTFT is mainly determined by",a:"Prefill",c:["Prefill","Decode"]},{k:"Inter-token latency (ITL/TPOT) is mainly determined by",a:"Decode",c:["Prefill","Decode"]}],
+h:"First token marks the boundary.",e:"Prefill is compute-heavy and parallel → sets TTFT. Decode moves weights/KV from HBM for every single token → memory-bound, sets ITL.",s:"L7 slides 7, 106–108; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Latency. TTFT = 0.4 s, ITL = 50 ms, output = 300 tokens.",
+p:[{k:"End-to-end latency (s), using TTFT + tokens × ITL",a:"15.4",n:15.4},{k:"Output tokens per second for this request (2 dp)",a:"19.48",n:19.48,tol:0.02}],
+h:"0.4 + 300 × 0.05.",e:"0.4 + 15 = 15.4 s. 300/15.4 = 19.48 tok/s. (L8 slide 31 approximates e2e as output length × ITL ≈ 15 s.)",s:"L8 p31; guide §9"},
+{l:7,src:"New",t:"fill",q:"Match each batching type with its typical use (L7 table).",
+p:[{k:"Static",a:"Offline / daily jobs",c:["Offline / daily jobs","Real-time image generation","Interactive LLM apps"]},{k:"Dynamic",a:"Real-time image generation",c:["Offline / daily jobs","Real-time image generation","Interactive LLM apps"]},{k:"Continuous",a:"Interactive LLM apps",c:["Offline / daily jobs","Real-time image generation","Interactive LLM apps"]}],
+h:"Static = bus that leaves only when full.",e:"Static: highest throughput, high latency. Dynamic: max batch size OR time window; medium/medium; good for equal-length outputs. Continuous: high throughput, low latency, handles varying output lengths.",s:"L7 slides 12–13"},
+{l:7,src:"New",t:"mcq",q:"Static batching of 4 sequences: sequence 3 finishes after 2 iterations, sequence 2 after 6. What's wasted?",
+o:["Nothing","GPU slots for finished sequences sit idle until the longest one (6 iterations) finishes","The prompt tokens","The KV cache of sequence 2"],a:[1],h:"The batch ends together.",e:"With static batching the whole batch waits for the longest sequence; continuous batching fills freed slots immediately.",s:"L7 slides 8–11"},
+{l:7,src:"New",t:"mcq",q:"FlashAttention speeds up attention mainly by…",
+o:["Approximating attention","IO-aware tiling: computing attention in blocks in fast SRAM so the N×N matrix is never written to HBM (recompute in backward)","Using INT4","Removing the softmax"],a:[1],h:"Attention is bottlenecked by memory reads/writes.",e:"Exact attention, fewer HBM reads/writes: 2–4× faster, 10–20× less memory, enables longer context.",s:"L7 slides 14–35"},
+
+// ---------- KV cache math ----------
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"KV cache bytes per token = 2 · L · d_model · bytes (2 = K and V). OPT-13B: L = 40, d_model = 5120, FP16.",
+p:[{k:"Bytes per token",a:"819200",n:819200},{k:"MB per token (2 dp, 1 MB = 10⁶ B)",a:"0.82",n:0.82},{k:"GB for one 2,048-token request (2 dp)",a:"1.68",n:1.68}],
+h:"2 × 40 × 5120 × 2.",e:"819,200 B ≈ 0.8 MB (the slides round to ~1 MB). × 2,048 = 1.68 GB per request.",s:"L7 slides 7, 40; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"KV cache for a LLaMA-7B-style model: L = 32, d_model = 4096, FP16.",
+p:[{k:"Bytes per token",a:"524288",n:524288},{k:"GB for a 4,096-token sequence (2 dp)",a:"2.15",n:2.15},{k:"GB for a batch of 8 such sequences (2 dp)",a:"17.18",n:17.18,tol:0.02}],
+h:"2 · 32 · 4096 · 2.",e:"524,288 B (0.52 MB) per token. × 4,096 = 2.15 GB. × 8 = 17.18 GB: KV quickly outgrows the 13–14 GB of weights.",s:"Guide §9"},
+{l:7,src:"New",t:"fill",q:"13B model in FP16 on a 40 GB A100 (L7 slide 7).",
+p:[{k:"GB for weights",a:"26",n:26},{k:"GB left for KV/activations",a:"14",n:14},{k:"Max tokens of KV that fit at 0.8192 MB/token (whole number, round down)",a:"17089",n:17089,tol:1}],
+h:"2 bytes × 13B.",e:"26 GB weights, 14 GB left. 14×10⁹ / 819,200 ≈ 17,089 tokens shared by all requests in the batch: that's why KV memory caps the batch size.",s:"L7 slide 7"},
+{l:7,src:"New",tag:"Study guide",t:"mcq",q:"Why does the KV cache store K and V but not Q?",
+o:["Q is too large","Past queries are never needed again: each new token's query attends to all past keys/values, which don't change","Q is stored on CPU","Q is recomputed from V"],a:[1],h:"What does a new token need from the past?",e:"Keys and values of earlier tokens are reused every step; only the current token's query is needed. Hence the factor 2 (K, V).",s:"L7 slides 38–40"},
+
+// ---------- Fragmentation & PagedAttention ----------
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Old systems pre-allocate contiguous KV space for each request's MAX length.",
+p:[{k:"Waste from reserved-but-unused slots inside a request's allocation",a:"Internal fragmentation",c:["Internal fragmentation","External fragmentation"]},{k:"Unusable gaps between allocations of different sizes",a:"External fragmentation",c:["Internal fragmentation","External fragmentation"]},{k:"A request reserved 2,048 slots but used 512. % used (1 dp)",a:"25.0",n:25},{k:"Slides: % of KV space actually storing token states, lower end",a:"20",n:20},{k:"…upper end",a:"40",n:40}],
+h:"Unknown output length → over-reserve.",e:"Internal = inside a reservation; external = between reservations. 512/2048 = 25%. Only 20–40% of KV memory held real tokens.",s:"L7 slides 41–44; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"PagedAttention with block size 16. For each sequence length give the number of blocks and the wasted slots.",
+p:[{k:"50 tokens: blocks",a:"4",n:4},{k:"50 tokens: wasted slots",a:"14",n:14},{k:"100 tokens: blocks",a:"7",n:7},{k:"100 tokens: wasted slots",a:"12",n:12},{k:"1,000 tokens: blocks",a:"63",n:63},{k:"1,000 tokens: wasted slots",a:"8",n:8}],
+h:"Blocks = ⌈tokens/16⌉; waste = blocks·16 − tokens.",e:"⌈50/16⌉ = 4 (64 slots, 14 wasted). ⌈100/16⌉ = 7 (112, 12 wasted). ⌈1000/16⌉ = 63 (1,008, 8 wasted). Waste is always < 1 block.",s:"L7 slides 47–53; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"multi",q:"Select ALL true statements about PagedAttention / vLLM.",
+o:["KV blocks can be non-contiguous in physical GPU memory","A block table maps logical blocks to physical blocks (and tracks # filled)","There is no external fragmentation","Attention kernels get faster because of the indirection","vLLM = PagedAttention + continuous batching"],a:[0,1,2,4],h:"Indirection has a cost.",e:"The block table adds memory indirection: ~10–15% slower attention kernel, but far bigger batches → 2–4× throughput (2.4× greedy).",s:"L7 slides 45–53, 68"},
+{l:7,src:"New",t:"fill",q:"OS analogy for PagedAttention.",
+p:[{k:"OS pages ⇔",a:"KV blocks",c:["KV blocks","Requests","Tokens"]},{k:"Shared pages across processes ⇔",a:"Shared KV blocks across samples",c:["Shared KV blocks across samples","Copy of the model per GPU","Block size"]},{k:"Processes ⇔",a:"Requests",c:["KV blocks","Requests","Tokens"]}],
+h:"Virtual memory for the KV cache.",e:"Blocks = pages, requests = processes, block table = page table (single-level, tiny). Preemption is request-level with recomputation-based recovery.",s:"L7 slide 64"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Parallel sampling: 3 samples from one 60-token prompt, block size 16. Count only prompt blocks.",
+p:[{k:"Blocks per prompt copy",a:"4",n:4},{k:"Total prompt blocks without sharing",a:"12",n:12},{k:"With sharing (full blocks shared; partially-filled last block copied on write per sample)",a:"6",n:6},{k:"Saving (%)",a:"50",n:50}],
+h:"60 tokens = 3 full blocks + 1 block with 12 tokens.",e:"No sharing: 3 × 4 = 12. Sharing: 3 shared full blocks + 3 private copies of the last block = 6. Saving = blocks saved / blocks without sharing = 6/12 = 50%.",s:"L7 slides 54–60; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"mcq",q:"Two samples share a KV block (reference count 2). Sample A needs to write a new token into it. What happens?",
+o:["Both samples see the write","Copy-on-write: A gets a new physical copy, ref count of the original drops to 1, then A writes","The write is dropped","The block is evicted"],a:[1],h:"Like fork() in an OS.",e:"Shared blocks are read-only while ref count > 1; the first write triggers a copy. This is how beam search and parallel sampling share prefixes safely.",s:"L7 slides 55–59"},
+{l:7,src:"New",t:"mcq",q:"Why does vLLM preempt WHOLE requests rather than individual blocks?",
+o:["Simpler code only","Every decode step needs ALL previous tokens' KV, so a partially evicted request can't run anyway","Blocks can't be freed","To save CPU memory"],a:[1],h:"All-or-nothing.",e:"Recovery: swap the request's blocks to CPU (small blocks → many small transfers) or recompute (fast, since the prompt+generated tokens are processed in parallel like a prefill).",s:"L7 slides 62–63"},
+{l:7,src:"New",t:"mcq",q:"Which shares MORE memory in vLLM's evaluation?",
+o:["Parallel sampling","Beam search (candidates share long common prefixes, fork & kill)","Greedy decoding","They are equal"],a:[1],h:"Process tree.",e:"Beam search saves more (≈44–66%) than parallel sampling (≈16–30%) because beams share prefixes beyond the prompt.",s:"L7 slides 59–60"},
+
+// ---------- SGLang / RadixAttention ----------
+{l:7,src:"New",tag:"Study guide",t:"mcq",q:"RadixAttention (SGLang) does what?",
+o:["Splits attention heads across GPUs","Keeps KV caches of finished requests in a radix tree keyed by token prefix, so new requests reuse the longest matching prefix; evicts least-recently-used leaves when full","Quantizes the KV cache","Replaces softmax with radix sort"],a:[1],h:"Prefix reuse ACROSS requests.",e:"System prompts, few-shot examples, multi-turn chat and self-consistency samples share prefixes. PagedAttention shares within a request; RadixAttention across requests.",s:"L7 slides 80–84; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Cache hit rate = cached prompt tokens / all prompt tokens. 3 requests arrive one after another with an empty cache. Each = the same 1,000-token system prompt + 100 unique tokens.",
+p:[{k:"Total prompt tokens",a:"3300",n:3300},{k:"Cached prompt tokens",a:"2000",n:2000},{k:"Hit rate (%, 1 dp)",a:"60.6",n:60.6,tol:0.06}],
+h:"The first request finds nothing cached.",e:"Requests 2 and 3 each reuse 1,000 tokens → 2,000 / 3,300 = 60.6%.",s:"L7 slides 85, 101; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"5 requests share an 800-token few-shot prefix, each adds 200 unique tokens.",
+p:[{k:"Hit rate if the cache starts empty (%)",a:"64",n:64},{k:"Hit rate if the 800-token prefix is already cached (%)",a:"80",n:80}],
+h:"Cold: 4 of the 5 reuse it. Warm: all 5 do.",e:"Total = 5 × 1,000 = 5,000. Cold: 4 × 800 = 3,200 → 64%. Warm: 5 × 800 = 4,000 → 80%.",s:"L7 slide 85; guide §9"},
+{l:7,src:"New",tag:"Study guide",t:"mcq",q:"SGLang's cache-aware scheduling and its downside?",
+o:["FCFS; it thrashes the cache","Longest-shared-prefix-first (a DFS of the radix tree): maximizes hit rate (optimal offline) but can starve requests with unpopular prefixes","Shortest-job-first; no downside","Random order"],a:[1],h:"Stated limitation: greedy scheduling can…",e:"Grouping requests by prefix keeps the needed KV resident. Requests outside the hot prefix may wait → starvation (fair scheduling is future work).",s:"L7 slides 85, 93; guide §9"},
+{l:7,src:"New",t:"mcq",q:"SGLang's compressed FSM speeds up JSON/regex-constrained decoding by…",
+o:["Skipping the tokenizer","Decoding forced multi-character strings (single-successor edges) in one step ('jump forward') instead of token by token","Running on CPU","Ignoring the regex"],a:[1],h:"If only one continuation is allowed, why sample it?",e:"Regex → FSM → mask invalid tokens. Compressed FSM merges singular edges so fixed text like '{\"name\": \"' is emitted at once: ~1.6× JSON throughput.",s:"L7 slides 86–87, 92"},
+{l:7,src:"New",t:"mcq",q:"SGLang speculative execution for API models (e.g. GPT-3.5) means…",
+o:["Draft model + verifier on GPU","The first gen call ignores its stop condition and generates ahead; later gen primitives reuse those extra tokens if they match, saving an API call","Caching API keys","Running two APIs in parallel"],a:[1],h:"Black-box API, no KV access.",e:"Saves latency and input-token cost of later calls when the speculated text matches.",s:"L7 slide 88"},
+{l:7,src:"New",t:"fill",q:"SGLang headline results.",
+p:[{k:"Max throughput gain on Llama-7B (×)",a:"6.4",n:6.4},{k:"Achieved hit rate as % of optimal",a:"96",n:96}],h:"Up to …× ; …% of optimal (not absolute).",e:"Up to 6.4× throughput; achieved cache hit rate averages 96% of the optimal hit rate. Long chat with no reuse: almost no gain.",s:"L7 slides 90, 101"},
+
+// ---------- DistServe, S-LoRA, MIG, numbers ----------
+{l:7,src:"New",t:"fill",q:"DistServe goodput example: 2 prefill GPUs at 5.6 req/s each, 1 decode GPU at 10 req/s.",
+p:[{k:"System rate = min(prefill, decode) (req/s)",a:"10",n:10},{k:"Per-GPU goodput (req/s/GPU, 1 dp)",a:"3.3",n:3.3,tol:0.06}],h:"Bottleneck, then divide by ALL GPUs.",e:"min(2 × 5.6 = 11.2, 10) = 10 req/s over 3 GPUs ≈ 3.3 req/s/GPU. Goodput = requests/s/GPU that meet TTFT and TPOT SLOs.",s:"L7 slide 111 (printed 114)"},
+{l:7,src:"New",t:"mcq",q:"Why does DistServe disaggregate prefill and decode onto different GPUs?",
+o:["To save model weight memory","Colocated, they interfere (prefill stalls decode steps) and must share one parallelism/resource setting; separated, each is tuned for its own SLO (TTFT vs TPOT), with the KV cache transferred between them","Decode needs no GPU","To avoid KV caches"],a:[1],h:"Two phases, two latency targets.",e:"Each phase keeps its own weight copy; the request's KV state is pulled from the prefill instance. Placement must be bandwidth-aware.",s:"L7 slides 103–115 (printed 106–118)"},
+{l:7,src:"New",t:"multi",q:"Select ALL true about S-LoRA.",
+o:["Serves thousands of LoRA adapters on a single GPU","Stores adapters in main memory and fetches them as needed","Uses custom CUDA kernels to batch requests for different adapters","Merges every adapter into the base weights","Up to 4× higher throughput than vLLM for many adapters"],a:[0,1,2,4],h:"vLLM is the one that merges.",e:"S-LoRA: one shared base, unified paging of KV + adapters, batched heterogeneous LoRA kernels, S-LoRA tensor parallelism.",s:"L7 slides 135–160"},
+{l:7,src:"New",tag:"Study guide",t:"fill",q:"Quantized serving: weight memory reduction vs FP32.",
+p:[{k:"INT8 (×)",a:"4",n:4},{k:"INT4 (×)",a:"8",n:8},{k:"70B model in INT4 (GB)",a:"35",n:35}],h:"32/8, 32/4.",e:"4× and 8× smaller (guide: INT8/INT4 give 4–16× with packing/lower bits). 70 × 0.5 B = 35 GB.",s:"Guide §9"},
+{l:7,src:"New",t:"mcq",q:"Multi-Instance GPU (MIG) on an A100…",
+o:["Splits it into up to 7 isolated instances with separate memory paths; worth it when per-model load is light","Merges 7 GPUs into one","Is a software time-slicing scheduler","Only works without Kubernetes"],a:[0],h:"Hardware space partitioning.",e:"MIG = hardware, static partitioning, good isolation. Time sharing = software; MPS = hybrid. Example: 31 A100s → 13 with MIG.",s:"L7 slides 172–174"},
+{l:7,src:"New",t:"short",q:"Explain how PagedAttention reduces memory waste and enables sharing, in 2–3 lines.",
+a:"It splits each sequence's KV cache into fixed-size blocks (16 tokens) allocated on demand anywhere in GPU memory and tracked by a block table. Waste is limited to the last partially-filled block (no pre-reservation, no external fragmentation), and blocks holding a common prefix can be shared across samples/beams with reference counts and copy-on-write.",h:"Blocks, block table, last block, ref counts.",e:"Key points: fixed blocks on demand, block table, < 1 block waste, no external fragmentation, sharing + copy-on-write → bigger batches, higher throughput.",s:"L7 slides 45–60; guide §9"}
+);
+
+// LECTURE 8 (evaluation: benchmarks, ROUGE/BLEU, inference metrics, ROSCOE, TravelPlanner, LLMPerf). PDF pages.
+Q.push(
+// ---------- Past quiz ----------
+{l:8,src:"Quiz 4 Q21",t:"fill",q:"Source s = ⟨s1..s4⟩ with embeddings e(s1)=⟨0.4,0.5,0.2,0.1⟩, e(s2)=⟨0.4,0.5,0.1,0.2⟩, e(s3)=⟨0.1,0.5,0.2,0.4⟩, e(s4)=⟨0.1,0.2,0.5,0.4⟩. Hypothesis sentence e(h)=⟨0.1,−0.1,0.2,−0.2⟩. Compute r-align(h→s) as in ROSCOE (3 decimals).",
+p:[{k:"max_j cos(h, s_j) (3 dp)",a:"0.047",n:0.047,tol:0.002},{k:"r-align = (1 + max cos)/2",a:"0.523",n:0.523,tol:0.002}],
+h:"Dots: 0.01, −0.03, −0.08, 0.01. |h| = √0.1, |s1| = |s4| = √0.46.",e:"cos(h,s1) = 0.01/(0.316·0.678) = 0.047 (same for s4); s2, s3 negative. r-align = (1 + 0.047)/2 = 0.523.",s:"L8 p38–39"},
+{l:8,src:"Quiz 4 Q22",t:"fill",q:"Reasoning hypothesis h = ⟨h1..h4⟩. Contradiction probabilities: p(h2,h1)=0.1, p(h3,h1)=0.3, p(h3,h2)=0.4, p(h4,h1)=0.01, p(h4,h2)=0.02, p(h4,h3)=0.7. ROSCOE self-consistency score (1 dp)?",
+p:[{k:"Self-consistency",a:"0.3",n:0.3,tol:0.02}],h:"1 − max over step pairs.",e:"Self-consistency = 1 − max_{i<j} p_contr(h_i,h_j) = 1 − 0.7 = 0.3.",s:"L8 p41"},
+{l:8,src:"Quiz 4 Q23",t:"fill",q:"Source s = ⟨s1..s4⟩, hypothesis h = ⟨h1,h2⟩. p_contr(h1,s1..s4) = 0.1, 0.3, 0.4, 0.01; p_contr(h2,s1..s4) = 0.02, 0.2, 0.25, 0.3. ROSCOE source-consistency (1 dp)?",
+p:[{k:"Source-consistency",a:"0.6",n:0.6,tol:0.02}],h:"1 − max over (step, source sentence) pairs.",e:"Max contradiction = 0.4 (h1,s3) → 1 − 0.4 = 0.6.",s:"L8 p41"},
+{l:8,src:"Quiz 4 Q24",t:"mcq",q:"Context: Sheila drives 5 miles a day to work; Tyler walks 3 miles. Whose home is closer? Model: 'Sheila's home is 3 miles from work. Tyler's home is 5 miles from work. So the answer is Sheila.' Error type (ROSCOE taxonomy)?",
+o:["Grammar","Redundancy","Repetition","Factuality"],a:[3],h:"The facts were swapped.",e:"Factuality: the step misstates information given in the context.",s:"L8 p34–35"},
+{l:8,src:"Quiz 4 Q25",t:"mcq",q:"Context: 14 lectures × 2 h; Rehan misses 2. Model: '…2*14=28 hours. Rehan will miss 2 lectures for a total of 2*2=4 hours. Rehan will miss 4 hours of lecture due to job interviews. Rehan will attend 28-4=24 hours.' Error type?",
+o:["Grammar","Redundancy","Repetition","Factuality"],a:[2],h:"One step restates an earlier step.",e:"Repetition: 'Rehan will miss 4 hours…' paraphrases the previous step. (Redundancy = a true step that isn't needed.)",s:"L8 p34–35"},
+
+// ---------- ROUGE / BLEU ----------
+{l:8,src:"New",tag:"Study guide",t:"fill",q:"ROUGE problems (L8 p29). Reference: 'it is cold outside'.",
+p:[{k:"Generated 'cold cold cold cold': ROUGE-1 precision WITH clipping (2 dp)",a:"0.25",n:0.25},{k:"Same, WITHOUT clipping",a:"1",n:1},{k:"Generated 'outside cold it is': ROUGE-1 recall",a:"1",n:1}],
+h:"Clipping counts each reference word at most as often as it appears there.",e:"'cold' appears once in the reference → clipped matches 1/4 = 0.25 (unclipped 4/4). Word order is ignored by ROUGE-1, so the scrambled sentence scores 4/4. ROUGE also misses negation.",s:"L8 p28–29"},
+{l:8,src:"New",t:"mcq",q:"BLEU vs ROUGE?",
+o:["BLEU is recall-based, for summarization","BLEU averages clipped n-gram PRECISIONS (n = 1..4) with a brevity penalty, typical for translation; ROUGE is recall-oriented, typical for summarization","They are identical","BLEU uses embeddings"],a:[1],h:"Brevity penalty exists because precision alone rewards short outputs.",e:"BLEU: geometric mean of clipped n-gram precisions × brevity penalty. ROUGE-N/L: overlap with the reference, recall-oriented (we report F1 too). Scores only comparable within the same task.",s:"L8 p24–30"},
+{l:8,src:"New",tag:"Study guide",t:"fill",q:"ROUGE-1/2. Reference: 'the model answers the question'. Generated: 'the model answers questions'. 3 decimals.",
+p:[{k:"ROUGE-1 precision",a:"0.750",n:0.75,tol:0.002},{k:"ROUGE-1 recall",a:"0.600",n:0.6,tol:0.002},{k:"ROUGE-1 F1",a:"0.667",n:0.667,tol:0.002},{k:"ROUGE-2 F1",a:"0.571",n:0.571,tol:0.002}],
+h:"Ref has 5 words (the ×2), gen has 4. Bigrams: 4 in ref, 3 in gen.",e:"Unigram matches: the, model, answers = 3 → P 3/4, R 3/5, F1 = 2(.75)(.6)/1.35 = 0.667. Bigram matches: 'the model', 'model answers' = 2 → P 2/3, R 2/4, F1 = 0.571.",s:"L8 p24–28; guide §7"},
+
+// ---------- Inference metrics ----------
+{l:8,src:"New",tag:"Study guide",t:"fill",q:"Match the metric to its definition.",
+p:[{k:"Time until the first output token",a:"TTFT",c:["TTFT","ITL","Throughput"]},{k:"Average time between consecutive output tokens",a:"ITL",c:["TTFT","ITL","Throughput"]},{k:"Completed requests per minute / tokens per second",a:"Throughput",c:["TTFT","ITL","Throughput"]}],
+h:"Anyscale/LLMPerf metrics.",e:"TTFT ≈ prefill + queueing. ITL ≈ decode step time. End-to-end ≈ TTFT + output length × ITL. Cost per request can be traded against latency (more/faster GPUs).",s:"L8 p31; guide §9"},
+{l:8,src:"New",t:"mcq",q:"LLMPerf's two tests are…",
+o:["Accuracy and BLEU","Load test (ITL and throughput under concurrent requests) and correctness test (number words → digits)","GLUE and SuperGLUE","Prefill and decode"],a:[1],h:"Performance and correctness.",e:"Load test spawns concurrent requests with Shakespeare-sonnet prompts counted with the Llama tokenizer; correctness test checks 'one hundred and twenty three' → 123.",s:"L8 p52–54"},
+
+// ---------- ROSCOE ----------
+{l:8,src:"New",t:"fill",q:"ROSCOE r-align with 2-D embeddings. h = (1, 0). Source sentences s1 = (1,1), s2 = (0,1), s3 = (−1,0). 3 decimals.",
+p:[{k:"cos(h, s1)",a:"0.707",n:0.707,tol:0.002},{k:"cos(h, s3)",a:"-1",n:-1},{k:"r-align(h → s)",a:"0.854",n:0.854,tol:0.002}],
+h:"Take the MOST similar source sentence, then (1 + cos)/2.",e:"cos values 0.707, 0, −1 → max 0.707 → (1 + 0.707)/2 = 0.854. Normalizing maps cosine from [−1,1] to [0,1].",s:"L8 p38"},
+{l:8,src:"New",t:"fill",q:"Faithfulness-step = mean of r-align over hypothesis steps. Step alignments: 0.854, 0.600, 0.746.",
+p:[{k:"Faithfulness-step (3 dp)",a:"0.733",n:0.733,tol:0.002}],h:"Average the three.",e:"(0.854 + 0.600 + 0.746)/3 = 2.2/3 = 0.733. High = steps grounded in the source.",s:"L8 p38–39"},
+{l:8,src:"New",t:"fill",q:"ROSCOE consistency. Step pairs: p(h2,h1)=0.2, p(h3,h1)=0.05, p(h3,h2)=0.5. Step-source pairs: max p_contr = 0.35.",
+p:[{k:"Self-consistency",a:"0.5",n:0.5,tol:0.002},{k:"Source-consistency",a:"0.65",n:0.65,tol:0.002}],h:"1 − max in each case.",e:"Self = 1 − 0.5 = 0.5. Source = 1 − 0.35 = 0.65. Contradiction probabilities come from an NLI model (entailment / neutral / contradiction).",s:"L8 p41"},
+{l:8,src:"New",t:"fill",q:"ROSCOE metric categories: which category?",
+p:[{k:"r-align / faithfulness to the source",a:"Semantic alignment",c:["Semantic alignment","Semantic similarity","Logical inference","Language coherence"]},{k:"Self- and source-consistency via an NLI model",a:"Logical inference",c:["Semantic alignment","Semantic similarity","Logical inference","Language coherence"]},{k:"Perplexity under GPT2-Large and grammar acceptability",a:"Language coherence",c:["Semantic alignment","Semantic similarity","Logical inference","Language coherence"]},{k:"Whole-text semantic equivalence",a:"Semantic similarity",c:["Semantic alignment","Semantic similarity","Logical inference","Language coherence"]}],
+h:"4 categories.",e:"Semantic alignment (step-level grounding), semantic similarity (whole text), logical inference (contradictions), language coherence (perplexity, grammar).",s:"L8 p37–42"},
+{l:8,src:"New",t:"fill",q:"Reasoning error type (ROSCOE taxonomy).",
+p:[{k:"Step introduces information that is not in the context at all",a:"Hallucination",c:["Hallucination","Redundancy","Missing step","Arithmetic"]},{k:"Step is true but unnecessary for the answer",a:"Redundancy",c:["Hallucination","Redundancy","Missing step","Arithmetic"]},{k:"'2 × 14 = 24'",a:"Arithmetic",c:["Hallucination","Redundancy","Missing step","Arithmetic"]},{k:"A needed inference is skipped",a:"Missing step",c:["Hallucination","Redundancy","Missing step","Arithmetic"]}],
+h:"Factuality = misstated given facts; hallucination = invented facts.",e:"Taxonomy also has grammar, factuality, repetition, coherence and commonsense errors.",s:"L8 p34–35"},
+
+// ---------- Benchmarks / TravelPlanner ----------
+{l:8,src:"New",t:"fill",q:"TravelPlanner pass rates. 3 plans with 8 constraints each pass 8, 6 and 7 constraints.",
+p:[{k:"Micro pass rate (3 dp)",a:"0.875",n:0.875,tol:0.002},{k:"Macro pass rate (3 dp)",a:"0.333",n:0.333,tol:0.002}],
+h:"Micro = passed constraints / all constraints. Macro = plans passing ALL / all plans.",e:"Micro = 21/24 = 0.875. Macro = 1/3 = 0.333 (only the first plan passes everything).",s:"L8 p49"},
+{l:8,src:"New",t:"multi",q:"TravelPlanner findings. Select ALL.",
+o:["GPT-4 met all constraints in only ~0.6% of tasks","ReAct and Reflexion are insufficient for multi-constraint planning","Common failures: wrong tool arguments, dead loops, hallucination","Agents solved most tasks"],a:[0,1,2],h:"State-of-the-art struggled.",e:"1,225 queries; final pass rate 0.6% for GPT-4.",s:"L8 p43–51"},
+{l:8,src:"New",t:"fill",q:"Benchmark sizes.",
+p:[{k:"GLUE: number of tasks",a:"9",n:9},{k:"SuperGLUE: number of tasks",a:"8",n:8},{k:"MMLU: subjects",a:"57",n:57},{k:"BIG-bench: tasks",a:"204",n:204},{k:"BIG-bench Hard: tasks",a:"23",n:23}],
+h:"BBH tasks benefit from CoT.",e:"GLUE 9 NLU tasks; SuperGLUE 8 harder (QA, NLI, WSD, coref); MMLU 57 subjects; BIG-bench 204; BBH 23. HELM: 7 metrics × 16 scenarios incl. fairness, bias, toxicity.",s:"L8 p4–21"},
+{l:8,src:"New",t:"mcq",q:"HELM differs from accuracy-only leaderboards because it…",
+o:["Only tests speed","Is multi-metric (7 metrics across 16 core scenarios), including fairness, bias and toxicity","Uses only one dataset","Requires fine-tuning"],a:[1],h:"Holistic.",e:"HELM evaluates many scenarios with metrics beyond accuracy (calibration, robustness, fairness, bias, toxicity, efficiency).",s:"L8 p21–22"}
+);
+
+// LECTURE 9 (RLHF, reward model, PPO, reward hacking, CAI, DPO, GRPO). PDF pages.
+Q.push(
+// ---------- Past quiz (Quiz 5) ----------
+{l:9,src:"Quiz 5 Q1",t:"mcq",q:"Primary goal of RLHF?",o:["Increase model size","Align language models with human preferences and values","Improve inference speed","Reduce parameters"],a:[1],h:"HHH.",e:"Align with human preferences: helpful, honest, harmless.",s:"L9 p8–12"},
+{l:9,src:"Quiz 5 Q2",t:"multi",q:"Major problems RLHF tries to address? Select ALL.",o:["Toxic language","Aggressive responses","Providing dangerous information","Slow inference speed"],a:[0,1,2],h:"'Models behaving badly'.",e:"Toxic, aggressive, dangerous info. Speed is not an alignment problem.",s:"L9 p8–9"},
+{l:9,src:"Quiz 5 Q3",t:"mcq",q:"First step before collecting human feedback?",o:["Train the reward model","Generate prompt-completion pairs from an instruct-tuned LLM","Run RL","Create alignment criteria"],a:[1],h:"Labelers need something to rank.",e:"Sample several completions per prompt from the instruct model, then humans rank them.",s:"L9 p31–33"},
+{l:9,src:"Quiz 5 Q4",t:"mcq",q:"Human feedback is converted into what for reward-model training?",o:["Absolute scores","Pairwise comparisons","Multiple-choice answers","Binary classifications"],a:[1],h:"Rankings → pairs.",e:"A ranking of n completions gives C(n,2) pairs, preferred completion first ([1,0]).",s:"L9 p35"},
+{l:9,src:"Quiz 5 Q5",t:"mcq",q:"Reward hacking is…",o:["The model maximizes the reward score without achieving the intended behavior","Humans manipulating feedback","The reward model failing to train","The model becoming slow"],a:[0],h:"'Most awesome, most incredible…'",e:"The policy exploits the reward model (e.g. over-the-top wording). Fix: KL penalty to a frozen reference model.",s:"L9 p79–91"},
+{l:9,src:"Quiz 5 Q6",t:"mcq",q:"Role of the reward model?",o:["Generate prompts","Score completions based on learned human preferences","Create training data","Filter toxic content"],a:[1],h:"Replaces the human in the loop.",e:"It scores (prompt, completion) pairs so RL can run without a human per sample.",s:"L9 p37–43"},
+{l:9,src:"Quiz 5 Q7",t:"multi",q:"Components necessary for RLHF? Select ALL.",o:["An instruct-tuned base LLM","Human labelers","A reward model","An RL algorithm"],a:[0,1,2,3],h:"All four.",e:"Instruct LLM + labelers + reward model + RL algorithm (PPO).",s:"L9 p12–50"},
+{l:9,src:"Quiz 5 Q8",t:"multi",q:"Criteria human labelers typically evaluate? Select ALL.",o:["Helpfulness","Harmlessness","Honesty","Speed"],a:[0,1,2],h:"HHH.",e:"Helpful, honest, harmless.",s:"L9 p9, 33–34"},
+{l:9,src:"Quiz 5 Q9",t:"mcq",q:"Purpose of the RL step in RLHF?",o:["Train the reward model","Collect human feedback","Optimize the model based on the reward signal","Generate training data"],a:[2],h:"Policy update.",e:"PPO updates the LLM's weights to raise reward while staying close to the reference.",s:"L9 p44–50"},
+{l:9,src:"Quiz 5 Q10",t:"mcq",q:"RL algorithm commonly used in RLHF?",o:["Q-Learning","PPO","DQN","A3C"],a:[1],h:"Proximal…",e:"Proximal Policy Optimization.",s:"L9 p51"},
+{l:9,src:"Quiz 5 Q11",t:"mcq",q:"A potential limitation when fine-tuning large LLMs with RLHF?",o:["GPU memory constraints","Lack of training data","Too many labelers","Network bandwidth"],a:[0],h:"PPO keeps several models in memory.",e:"Policy, reference, reward and value models all in memory (PEFT/TRL help: 20B on a 24 GB GPU).",s:"L9 p95, 116"},
+{l:9,src:"Quiz 5 Q12",t:"multi",q:"How do labelers typically give feedback? Select ALL.",o:["Ranking different completions","Evaluating responses on defined criteria","Writing new completions","Modifying model parameters"],a:[0,1],h:"They don't write or edit weights.",e:"Rank completions according to the alignment criterion.",s:"L9 p33–35"},
+{l:9,src:"Quiz 5 Q13",t:"mcq",q:"Which statement about the reward model is correct?",o:["It replaces the original LLM","It provides feedback during inference","It trains on pairwise comparison data","It generates prompts"],a:[2],h:"Pairs.",e:"Trained on (preferred, rejected) pairs with loss −log σ(r_j − r_k). Used during training, not inference.",s:"L9 p35–39"},
+{l:9,src:"Quiz 5 Q14",t:"mcq",q:"Typical workflow of collecting human feedback?",o:["Random evaluation","Systematic ranking of multiple completions for each prompt","Binary classification","Direct modification of responses"],a:[1],h:"Several completions per prompt.",e:"Generate several completions per prompt; labelers rank them; rankings become pairs.",s:"L9 p32–35"},
+{l:9,src:"Quiz 5 Q15",t:"mcq",q:"Role of the instruct-tuned LLM in RLHF?",o:["Starting point for further alignment","Replaces the reward model","Evaluates feedback","Generates final outputs only"],a:[0],h:"PPO is initialized with it.",e:"The instruct model is the initial policy (and the frozen reference copy).",s:"L9 p12, 52"},
+
+// ---------- Reward model ----------
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"Rankings → pairwise data for the reward model.",
+p:[{k:"Pairs from ranking 3 completions",a:"3",n:3},{k:"Pairs from 4 completions",a:"6",n:6},{k:"Pairs from 5 completions",a:"10",n:10}],h:"C(n, 2) = n(n−1)/2.",e:"3, 6, 10. Each pair is ordered so the preferred completion y_j comes first (label [1,0]).",s:"L9 p35"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"Reward-model loss for one pair: loss = −log σ(r_j − r_k), y_j preferred. Natural log, 3 decimals.",
+p:[{k:"r_j = 2.0, r_k = 0.5",a:"0.201",n:0.201,tol:0.002},{k:"r_j = 1.0, r_k = 1.0",a:"0.693",n:0.693,tol:0.002},{k:"Loss goes ___ as r_j − r_k grows",a:"down",c:["up","down"]}],
+h:"σ(1.5) = 0.818; σ(0) = 0.5.",e:"−ln 0.818 = 0.201. −ln 0.5 = 0.693. Training pushes the preferred completion's reward above the rejected one's.",s:"L9 p37–39"},
+{l:9,src:"New",tag:"Study guide",t:"mcq",q:"A hate-speech classifier is used as the reward model. Which value is used as the reward?",
+o:["The softmax probability of 'hate'","The logit of the positive class ('not hate')","The argmax label","The loss"],a:[1],h:"Higher = better behaviour; negative acts as a penalty.",e:"Reward = logit of the desired class (e.g. 'not hate' 3.17 is high reward; a negative logit penalizes).",s:"L9 p40–43"},
+{l:9,src:"New",t:"fill",q:"Map RL terms to LLM fine-tuning.",
+p:[{k:"Agent / policy",a:"The LLM",c:["The LLM","Next token","Current context","Reward model score"]},{k:"Action",a:"Next token",c:["The LLM","Next token","Current context","Reward model score"]},{k:"State",a:"Current context",c:["The LLM","Next token","Current context","Reward model score"]},{k:"Reward",a:"Reward model score",c:["The LLM","Next token","Current context","Reward model score"]}],
+h:"Action space = vocabulary.",e:"Policy = LLM; action = choose a token; state = text so far; reward from the RM after a rollout (full completion).",s:"L9 p21–30"},
+
+// ---------- PPO ----------
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"PPO clipped policy objective: L = min(r·Â, clip(r, 1−ε, 1+ε)·Â), ε = 0.2.",
+p:[{k:"r = 1.5, Â = +2",a:"2.4",n:2.4},{k:"r = 0.5, Â = −1",a:"-0.8",n:-0.8},{k:"r = 1.1, Â = +2",a:"2.2",n:2.2},{k:"r = 0.7, Â = +1",a:"0.7",n:0.7},{k:"r = 1.4, Â = −1",a:"-1.4",n:-1.4}],
+h:"Clip r into [0.8, 1.2] first, multiply both versions by Â, take the smaller.",e:"min(3.0, 1.2·2 = 2.4) = 2.4 · min(−0.5, 0.8·(−1) = −0.8) = −0.8 · min(2.2, 2.2) = 2.2 · min(0.7, 0.8) = 0.7 · min(−1.4, −1.2) = −1.4. Pessimistic bound: gains are capped, losses are not.",s:"L9 p59–68; guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"mcq",q:"In PPO, what is r_t(θ)?",
+o:["The reward at step t","π_θ(a_t|s_t) / π_θold(a_t|s_t): probability ratio of the new vs old policy","The KL divergence","The learning rate"],a:[1],h:"Ratio.",e:"r > 1 means the new policy makes the action more likely. Clipping to [1−ε, 1+ε] keeps updates in a trust region.",s:"L9 p60–66; guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"Value loss L_VF = ½(V_θ(s) − actual future return)².",
+p:[{k:"V = 1.23, return = 1.87 (3 dp)",a:"0.205",n:0.205,tol:0.002},{k:"V = 0.5, return = 1.3 (2 dp)",a:"0.32",n:0.32}],h:"Square the gap, halve it.",e:"½(−0.64)² = 0.205. ½(0.8)² = 0.32. The value head estimates expected return, used to compute the advantage.",s:"L9 p55–57; guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"Using the guide's form L_PPO = L_policy + c1·L_VF + c2·L_ENT with L_policy = 2.4, L_VF = 0.205, L_ENT = 1.5, c1 = 0.5, c2 = 0.01.",
+p:[{k:"L_PPO (2 dp)",a:"2.52",n:2.52}],h:"2.4 + 0.1025 + 0.015.",e:"= 2.5175 ≈ 2.52. c1, c2 are hyperparameters; the entropy term keeps outputs diverse (creativity).",s:"L9 p69–71; guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"Advantage sign and the clip.",
+p:[{k:"Â > 0: the update tries to make the action…",a:"more likely",c:["more likely","less likely"]},{k:"…but r is capped at",a:"1+ε",c:["1+ε","1−ε"]},{k:"Â < 0: r is pushed down to at most",a:"1−ε",c:["1+ε","1−ε"]}],
+h:"Advantage = how much better than average.",e:"Positive advantage → raise probability up to 1+ε; negative → lower it down to 1−ε. Beyond the bound the gradient is zero.",s:"L9 p61–68"},
+{l:9,src:"New",t:"mcq",q:"What does the entropy term in PPO do?",
+o:["Speeds up training","Keeps the policy from collapsing to one deterministic answer (preserves creativity/exploration)","Penalizes long outputs","Trains the reward model"],a:[1],h:"Low entropy = always the same completion.",e:"Adding entropy bonus encourages diverse token choices, like temperature does at inference.",s:"L9 p69–70"},
+
+// ---------- Reward hacking / KL ----------
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"KL-penalized reward: R = r_RM − β·KL(π_θ‖π_ref).",
+p:[{k:"r_RM = 2.0, β = 0.1, KL = 3 (1 dp)",a:"1.7",n:1.7},{k:"r_RM = 1.5, β = 0.2, KL = 5 (1 dp)",a:"0.5",n:0.5},{k:"Which model's distribution is π_ref?",a:"Frozen copy of the initial instruct LLM",c:["Frozen copy of the initial instruct LLM","The reward model","The value model"]}],
+h:"Subtract β × KL.",e:"2.0 − 0.3 = 1.7; 1.5 − 1.0 = 0.5. Drifting far from the reference (e.g. reward-hacking gibberish) costs reward.",s:"L9 p83–91; guide §8"},
+{l:9,src:"New",t:"mcq",q:"How can a PEFT adapter save memory when avoiding reward hacking?",
+o:["It removes the reward model","Train only an adapter on the base model; the reference policy is the same base weights with the adapter turned off, so one model copy serves both","It halves the KL","It doubles the batch"],a:[1],h:"Reference = base without adapter.",e:"Same frozen weights, two forward modes → no second full model in memory.",s:"L9 p91"},
+{l:9,src:"New",t:"fill",q:"Evaluating the aligned model: toxicity score before RLHF 0.14, after 0.09.",
+p:[{k:"Relative reduction (%, 1 dp)",a:"35.7",n:35.7,tol:0.06}],h:"(0.14 − 0.09)/0.14.",e:"0.05/0.14 = 35.7% less toxic on the summarization eval set.",s:"L9 p92–94"},
+
+// ---------- CAI, DPO, GRPO ----------
+{l:9,src:"New",tag:"Study guide",t:"order",q:"Order the Constitutional AI pipeline.",
+o:["Red-team prompts to a helpful model produce harmful responses","Model critiques its response against constitutional principles","Model revises the response; fine-tune on the revisions (SL stage)","RLAIF: model picks preferred responses by the constitution → train a reward model → RL fine-tune"],h:"Supervised stage first, then AI feedback.",e:"CAI scales feedback: critique + revise for SL, then AI-generated preferences (RLAIF) replace most human labels.",s:"L9 p98–111; guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"multi",q:"Select ALL true about DPO (Direct Preference Optimization).",
+o:["No separate reward model is trained","No RL sampling loop (PPO) is needed","Loss uses log-probability ratios of chosen vs rejected responses against a frozen reference model","It needs human preference pairs","It needs a value model"],a:[0,1,2,3],h:"Closed-form loss on pairs.",e:"L = −log σ(β[log π_θ(y_w|x)/π_ref(y_w|x) − log π_θ(y_l|x)/π_ref(y_l|x)]). Simpler and more stable than PPO. Not in the slides; in the guide (and HW5).",s:"Guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"DPO loss with β = 0.1. log π_θ/π_ref for the chosen answer = +2, for the rejected answer = −1. Natural log.",
+p:[{k:"β × (chosen − rejected log-ratio)",a:"0.3",n:0.3},{k:"Loss = −log σ(that) (3 dp)",a:"0.554",n:0.554,tol:0.002}],h:"σ(0.3) = 0.574.",e:"0.1 × (2 − (−1)) = 0.3; −ln σ(0.3) = −ln 0.574 = 0.554. Loss falls as the model favours the chosen answer more than the reference does.",s:"Guide §8"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"GRPO advantage Â_i = (r_i − mean)/std over a group of G sampled answers (population std). Rewards 1, 0, 1, 0, 1.",
+p:[{k:"Mean",a:"0.6",n:0.6},{k:"Std (2 dp)",a:"0.49",n:0.49},{k:"Advantage of a correct answer (2 dp)",a:"0.82",n:0.82},{k:"Advantage of a wrong answer (2 dp)",a:"-1.22",n:-1.22,tol:0.011}],
+h:"std = √0.24.",e:"(1 − 0.6)/0.49 = 0.82; (0 − 0.6)/0.49 = −1.22. No value model needed: the group mean is the baseline.",s:"L9 p118–120"},
+{l:9,src:"New",tag:"Study guide",t:"fill",q:"GRPO advantages for rewards 0.9, 0.5, 0.1, 0.5 (population std). 2 decimals.",
+p:[{k:"Â for 0.9",a:"1.41",n:1.41},{k:"Â for 0.5",a:"0",n:0},{k:"Â for 0.1",a:"-1.41",n:-1.41}],h:"Mean 0.5, std √0.08 = 0.283.",e:"0.4/0.283 = 1.41; 0; −1.41.",s:"L9 p118–120"},
+{l:9,src:"New",t:"multi",q:"PPO vs GRPO memory. Select ALL true.",
+o:["PPO keeps 4 models: policy, reference, reward, value (critic)","GRPO drops the value model","GRPO estimates the baseline from a group of sampled outputs for the same question","GRPO adds the KL term directly to the loss rather than into the reward","GRPO needs a larger value model"],a:[0,1,2,3],h:"Group-relative.",e:"Value model ≈ policy size, so dropping it saves a lot of memory (~half of the trainable-side cost).",s:"L9 p116–120"},
+{l:9,src:"New",t:"mcq",q:"Outcome vs process supervision in DeepSeekMath?",
+o:["Outcome supervision rewards every step","Process supervision gives a reward per reasoning step (finer signal) and beat outcome supervision","They performed the same","Process supervision needs no reward model"],a:[1],h:"Step-level rewards.",e:"Outcome: one reward at the end. Process: per step. GRPO+PS did best on GSM8K and MATH; iterative GRPO also updates the reward model.",s:"L9 p123–127"},
+{l:9,src:"New",t:"mcq",q:"What did DeepSeekMath find RL actually improves?",
+o:["Pass@K (new capabilities)","Maj@K: it makes the output distribution more robust (sharpens correct answers) rather than expanding fundamental capability","Tokenizer speed","Context length"],a:[1],h:"Robustness vs capability.",e:"RL boosts Maj@K but not Pass@K. 7B model reached 51.7% on MATH.",s:"L9 p115, 128"},
+{l:9,src:"New",tag:"Study guide",t:"short",q:"Describe the 3 stages of RLHF and how reward hacking is prevented.",
+a:"(1) SFT/instruction-tune a base model. (2) Sample several completions per prompt, have humans rank them, convert to pairwise data and train a reward model (loss −log σ(r_w − r_l)). (3) Optimize the policy with PPO against the reward model, adding a KL penalty −β·KL(π_θ‖π_ref) to a frozen reference copy so the policy can't drift into reward-hacking outputs.",h:"SFT → RM → PPO + KL.",e:"Must mention pairwise RM training, PPO clipping/trust region, KL penalty vs frozen reference.",s:"L9 p12–91; guide §8"}
+);
+
+// LECTURE 10 (tools, function calling, TALM, PAL, Toolformer, Gorilla, ToolAlpaca, ToolLLM, APIGen) + guide-only agents. PDF pages.
+Q.push(
+// ---------- Past quiz (Quiz 5) ----------
+{l:10,src:"Quiz 5 Q16",t:"mcq",q:"A key LLM limitation addressed by tool augmentation?",o:["Can't generate creative text","Lack of mathematical skills for precise calculations","Limited vocabulary","Poor context understanding"],a:[1],h:"Calculator.",e:"LLMs are bad at exact arithmetic and lack fresh information → call tools.",s:"L10 p4–12"},
+{l:10,src:"Quiz 5 Q17",t:"mcq",q:"TALM: purpose of the iterative self-play algorithm?",o:["Reduce tool cost by replaying stored results","Assess safety via self-debate","Generate training data by iteratively fine-tuning the model and using it to create tool-augmented data","Parallelize inference"],a:[2],h:"Bootstrap from few demos.",e:"Start from a few tool-use demos, fine-tune, let the model attempt more tasks with tools, keep the successful traces, repeat.",s:"L10 p13–19"},
+{l:10,src:"Quiz 5 Q18",t:"mcq",q:"Toolformer's most significant advance over earlier tool-augmented approaches?",o:["Handles more tools","Better language","More compute-efficient","Moves from extensive human annotation to autonomous dataset augmentation via in-context learning"],a:[3],h:"Self-supervised.",e:"The model annotates its own data with API calls (sample, execute, filter by usefulness, fine-tune).",s:"L10 p26–35"},
+{l:10,src:"Quiz 5 Q19",t:"mcq",q:"Core idea of PAL (Program-aided LMs)?",o:["Transforms reasoning into a computational program that can be externally verified","Removes the need for tools","Only math","Needs fancier tools"],a:[0],h:"Python interpreter does the arithmetic.",e:"The LLM writes code; the interpreter executes it to get the answer (GSM-HARD 61.2 vs CoT 23.1).",s:"L10 p20–25"},
+{l:10,src:"Quiz 5 Q20",t:"mcq",q:"What distinguishes Gorilla's AST sub-tree matching evaluation?",o:["Semantic meaning instead of exact match","Focuses on the structural correctness of the code","Cheaper","Only some languages"],a:[1],h:"Abstract syntax tree.",e:"Parse the generated API call and check it matches a reference API's subtree → detects hallucinated APIs and wrong arguments.",s:"L10 p46–53"},
+{l:10,src:"Quiz 5 Q21",t:"mcq",q:"The four function-calling steps, in order?",o:["Model specifies tools, user selects function, model executes, user evaluates","Model creates tools, user approves, model executes, user accepts","User specifies tools, model identifies function, user executes function, model evaluates answer","User specifies tools, model identifies function, user executes function, model generates final answer"],a:[3],h:"The model never runs the function itself.",e:"1 user gives tools + query → 2 model returns function name + JSON args → 3 user/system executes → 4 model writes the final answer from the result.",s:"L10 p36–41; guide §10"},
+{l:10,src:"Quiz 5 Q22",t:"multi",q:"Select ALL true about Gorilla.",o:["APIBench is built from API calls in Torch Hub, TensorFlow Hub and HuggingFace Model Hub","Gorilla is a fine-tuned LLaMA-7B","Gorilla uses retrieval to pick the subset of APIs given as context","APIBench uses only human annotations for {instruction, API} pairs"],a:[0,1,2],h:"The pairs were generated with self-instruct.",e:"APIBench pairs came from self-instruct generation, not purely human labels. Retriever-aware training lets Gorilla adapt to API doc changes.",s:"L10 p46–53"},
+{l:10,src:"Quiz 5 Q24",t:"mcq",q:"Why is ToolAlpaca's use of 'real-world inspired' (simulated) tools both an advantage and a limitation?",o:["Only advantages","Allows controlled experimentation and diverse tool coverage, but may miss the complexities and inconsistencies of real API specs","Cheaper with no effect","Only limitations"],a:[1],h:"Simulation trade-off.",e:"3,000 simulated cases over 400 tools / 50 categories: diverse and controllable, but real APIs are messier.",s:"L10 p54–58"},
+{l:10,src:"Quiz 5 Q25",t:"mcq",q:"ToolLLM's strong out-of-distribution results on APIBench suggest…",o:["Exposure to diverse real-world API patterns in training improves adaptation to unseen APIs","OOD performance is unrelated to data","Only model size matters","APIBench is inadequate"],a:[0],h:"16,464 real RapidAPI APIs.",e:"Training on ToolBench's diverse real APIs generalizes to unseen API structures.",s:"L10 p59–63"},
+
+// ---------- Toolformer usefulness ----------
+{l:10,src:"New",t:"fill",q:"Toolformer filter. Usefulness = min(L_no-call, L_call-without-result) − L_call-with-result (L = weighted LM loss on the following tokens). Keep a call if usefulness ≥ τ.",
+p:[{k:"L_no-call 2.5, L_without-result 2.1, L_with-result 0.8: usefulness",a:"1.3",n:1.3},{k:"Keep it if τ = 1.0?",a:"Yes",c:["Yes","No"]},{k:"L_no-call 1.2, L_without-result 1.0, L_with-result 0.9: usefulness",a:"0.1",n:0.1},{k:"Keep it if τ = 1.0?",a:"No",c:["Yes","No"]}],
+h:"Take the smaller of the two baseline losses first.",e:"min(2.5, 2.1) − 0.8 = 1.3 ≥ 1 → keep. min(1.2, 1.0) − 0.9 = 0.1 → discard: the API result barely helps predict the next tokens.",s:"L10 p30–33"},
+{l:10,src:"New",t:"multi",q:"Quiz 5 Q23 style. Five candidate API calls with usefulness: A 0.1, B 1.5, C 2.2, D −0.2, E 0.8. You may keep only 2 in the Toolformer dataset. Select ALL you DISCARD.",
+o:["A (0.1)","B (1.5)","C (2.2)","D (−0.2)","E (0.8)"],a:[0,3,4],ns:true,h:"Keep the two most useful.",e:"Keep C (2.2) and B (1.5). Discard A, D, E. Rule: rank by usefulness and keep the top ones (and only those ≥ τ).",s:"L10 p30–33"},
+{l:10,src:"New",t:"order",q:"Order Toolformer's data-generation pipeline.",
+o:["Sample candidate API calls in text using in-context examples","Execute the API calls","Filter calls by whether the result lowers the LM loss on future tokens (usefulness ≥ τ)","Fine-tune the model on the augmented dataset"],h:"Sample, execute, filter, fine-tune.",e:"Self-supervised; the model learns which API to call, when, with what arguments, and how to use the result (GPT-J base).",s:"L10 p26–35"},
+
+// ---------- Function calling ----------
+{l:10,src:"New",tag:"Study guide",t:"order",q:"Order the 4 function-calling steps.",
+o:["User/developer sends the query plus tool (function) definitions","Model returns the function name and JSON arguments","Your code/system executes the function","Model uses the function result to generate the final answer"],h:"The model only proposes the call.",e:"Exactly Quiz 5 Q21's answer. If an argument is missing, the model should ask the user.",s:"L10 p36–44; guide §10"},
+{l:10,src:"New",tag:"Study guide",t:"mcq",q:"In function calling, who actually runs the weather API?",
+o:["The LLM inside its forward pass","The application/system after the model emits the function name + arguments","The user manually, always","Nobody; the model guesses"],a:[1],h:"Step 3.",e:"The model outputs structured JSON; the runtime executes and returns the result as a new message.",s:"L10 p36–41"},
+{l:10,src:"New",t:"multi",q:"What training data is needed for function-calling models (L10)? Select ALL.",
+o:["Query + tools → correct tool call","Tool output → natural-language answer","Missing argument → ask the user","Only pre-training text"],a:[0,1,2],h:"Three behaviours.",e:"Call the right tool with arguments, turn results into answers, and ask for missing information.",s:"L10 p42–44"},
+
+// ---------- Methods ----------
+{l:10,src:"New",t:"fill",q:"Match each method to its key idea.",
+p:[{k:"TALM",a:"Text-to-text tool interface + iterative self-play",c:["Text-to-text tool interface + iterative self-play","LLM writes Python, interpreter computes","Self-supervised API-call annotation filtered by loss","Retriever-aware fine-tuned LLaMA, AST eval"]},{k:"PAL",a:"LLM writes Python, interpreter computes",c:["Text-to-text tool interface + iterative self-play","LLM writes Python, interpreter computes","Self-supervised API-call annotation filtered by loss","Retriever-aware fine-tuned LLaMA, AST eval"]},{k:"Toolformer",a:"Self-supervised API-call annotation filtered by loss",c:["Text-to-text tool interface + iterative self-play","LLM writes Python, interpreter computes","Self-supervised API-call annotation filtered by loss","Retriever-aware fine-tuned LLaMA, AST eval"]},{k:"Gorilla",a:"Retriever-aware fine-tuned LLaMA, AST eval",c:["Text-to-text tool interface + iterative self-play","LLM writes Python, interpreter computes","Self-supervised API-call annotation filtered by loss","Retriever-aware fine-tuned LLaMA, AST eval"]}],
+h:"Order in the lecture: TALM, PAL, Toolformer, Gorilla.",e:"TALM (needs demos, limited generalization) → PAL (fewer annotations) → Toolformer (autonomous data) → Gorilla (APIBench, retrieval, AST).",s:"L10 p13–53"},
+{l:10,src:"New",t:"fill",q:"Tool-learning datasets.",
+p:[{k:"ToolAlpaca simulated cases",a:"3000",n:3000},{k:"ToolAlpaca tools",a:"400",n:400},{k:"ToolBench (ToolLLM) real RapidAPI APIs",a:"16464",n:16464},{k:"APIGen dataset size (xlam-function-calling-…k)",a:"60",n:60}],
+h:"3K / 400 / 16K / 60K.",e:"ToolAlpaca 3,000 cases, 400 tools, 50 categories (Vicuna-7B/13B). ToolBench 16,464 APIs → ToolLLaMA. APIGen 60k examples from 3,673 APIs.",s:"L10 p54–71"},
+{l:10,src:"New",t:"order",q:"Order APIGen's 3-stage verification of generated function-calling data.",
+o:["Format checker","Execution checker","Semantic checker"],h:"Cheap checks first.",e:"Format (valid JSON/schema) → execution (call runs) → semantic (result actually answers the query). Trains xLAM-1B/7B.",s:"L10 p64–71"},
+{l:10,src:"New",t:"mcq",q:"ToolLLM's DFSDT is…",
+o:["A tokenizer","Depth-first search-based decision tree: explores and backtracks over multiple reasoning/tool paths, beating CoT/ReAct on ToolBench","A reward model","A dataset filter"],a:[1],h:"Search instead of a single chain.",e:"DFSDT lets the model abandon failing tool paths and try others; evaluated with ToolEval; an API retriever picks relevant APIs.",s:"L10 p59–63"},
+{l:10,src:"New",t:"mcq",q:"GSM8K solutions use annotations like <<20+10=30>>. And what beat plain fine-tuning?",
+o:["Bigger tokenizer","Training a verifier: generate many solutions (e.g. 100), label by final answer, pick the one the verifier ranks highest","Shorter prompts","Beam search only"],a:[1],h:"Generate-then-rank.",e:"Calculator annotations inject exact arithmetic; verifiers outperform fine-tuning and scale better with data.",s:"L10 p7–12"},
+
+// ---------- Agents (guide §10, not in slides) ----------
+{l:10,src:"New",tag:"Study guide",t:"multi",q:"Per the study guide, an agent = ? Select ALL components.",
+o:["Language model","Tools","Orchestration (loop/planning logic)","Runtime (executes tools, keeps state)","A reward model"],a:[0,1,2,3],h:"LM + tools + orchestration + runtime.",e:"Loop: Think → Act → Observe until the goal is met or a stop condition triggers (Quiz 3 Q12: agent loop).",s:"Guide §10"},
+{l:10,src:"New",tag:"Study guide",t:"fill",q:"Match each agent pattern.",
+p:[{k:"Interleave Thought → Action → Observation every step",a:"ReAct",c:["ReAct","Reflexion","ReWOO","Supervisor"]},{k:"After a failed attempt, write a verbal self-critique into memory and retry (no weight updates)",a:"Reflexion",c:["ReAct","Reflexion","ReWOO","Supervisor"]},{k:"Plan the whole tool chain up front with placeholders (#E1, #E2), execute all tools, then a solver writes the answer",a:"ReWOO",c:["ReAct","Reflexion","ReWOO","Supervisor"]},{k:"One LLM routes subtasks to specialist agents and merges their results",a:"Supervisor",c:["ReAct","Reflexion","ReWOO","Supervisor"]}],
+h:"Reason+Act / reflect / Reasoning WithOut Observation / multi-agent.",e:"ReWOO saves tokens and LLM calls because observations aren't fed back after every tool call.",s:"Guide §10"},
+{l:10,src:"New",tag:"Study guide",t:"mcq",q:"Main advantage of ReWOO over ReAct?",
+o:["Better at adapting mid-way","Fewer LLM calls/tokens: the plan is made once and tools run in a batch, instead of re-prompting the model after every observation","Doesn't need tools","Trains the model"],a:[1],h:"Reasoning WithOut Observation.",e:"Trade-off: ReWOO can't adapt the plan to surprising tool outputs as easily as ReAct.",s:"Guide §10"},
+{l:10,src:"New",tag:"Study guide",t:"mcq",q:"Reflexion improves an agent across attempts by…",
+o:["Gradient updates to the weights","Storing natural-language reflections on its mistakes in memory and conditioning the next attempt on them","Increasing temperature","Adding more tools"],a:[1],h:"Verbal reinforcement.",e:"Episodic memory of self-reflections acts like a learning signal without fine-tuning.",s:"Guide §10"},
+{l:10,src:"New",tag:"Study guide",t:"short",q:"Explain function calling's 4 steps with a weather example, and say where the model could go wrong.",
+a:"1) The app sends 'What's the weather in Paris?' plus a get_weather(city) tool schema. 2) The model replies with a call: get_weather({\"city\":\"Paris\"}). 3) The app executes the API and returns e.g. {\"temp\":12}. 4) The model writes 'It's 12 °C in Paris.' Failure points: wrong tool or hallucinated API, wrong/missing arguments (should ask the user), misusing the result.",h:"User → model → system → model.",e:"Key points: tools + query, name + JSON args, external execution, final answer from result.",s:"L10 p36–44; guide §10"}
+);
+
 </script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const LC={1:"var(--L1)",2:"var(--L2)",3:"var(--L3)",4:"var(--L4)",5:"var(--L5)",6:"var(--L6)"};
-const LN={1:"Fundamentals & distributed training",2:"Attention, Transformers, BERT/GPT",3:"Decoding, prompting, ICL & CoT",4:"Prompting, CoT, RAG & NSW/HNSW",5:"Pre-training, memory math, ZeRO, scaling",6:"Fine-tuning, PEFT, LoRA, soft prompts"};
+const LC={1:"var(--L1)",2:"var(--L2)",3:"var(--L3)",4:"var(--L4)",5:"var(--L5)",6:"var(--L6)",7:"var(--L7)",8:"var(--L8)",9:"var(--L9)",10:"var(--L10)"};
+const LN={1:"Fundamentals & distributed training",2:"Attention, Transformers, BERT/GPT",3:"Decoding, prompting, ICL & CoT",4:"Prompting, CoT, RAG & NSW/HNSW",5:"Pre-training, memory math, ZeRO, scaling",6:"Fine-tuning, PEFT, LoRA, soft prompts",7:"Serving: KV cache, PagedAttention, SGLang",8:"Evaluation: ROUGE, ROSCOE, metrics",9:"RLHF, PPO, DPO, GRPO",10:"Tools, function calling, agents"};
 const TN={mcq:"Multiple choice",multi:"Select all",fill:"Calculation / fill-in",order:"Put in order",short:"Short answer"};
 // stable ids
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
@@ -1017,7 +1330,7 @@ Q.forEach(q=>{q.id=q.l+"-"+hash(q.q)});
 let P={};const KEY="e6998-drill-v1";
 try{P=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){P={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
-let cfg={L:{1:true,2:true,3:true,4:true,5:true,6:true},t:"all",s:"all",w:"all",n:20};
+let cfg={L:{1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true,10:true},t:"all",s:"all",w:"all",n:20};
 try{const sv=JSON.parse(localStorage.getItem(KEY+"-cfg")||"{}");const dL=cfg.L;Object.assign(cfg,sv);cfg.L=Object.assign({},dL,sv.L||{})}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(KEY+"-cfg",JSON.stringify(cfg))}catch(e){}};
 
@@ -1035,7 +1348,7 @@ function seg(el,key,opts){
 }
 function home(){
  show("home");
- $("#lines").innerHTML=[1,2,3,4,5,6].map(l=>{const n=Q.filter(q=>q.l===l).length,qz=Q.filter(q=>q.l===l&&isQ(q)).length;
+ $("#lines").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(l=>{const n=Q.filter(q=>q.l===l).length,qz=Q.filter(q=>q.l===l&&isQ(q)).length;
   return `<button class="line" aria-pressed="${!!cfg.L[l]}" data-l="${l}"><span class="rd" style="background:${LC[l]}">L${l}</span><span><b>${LN[l]}</b><small>${n} questions · ${qz} from past quizzes</small></span></button>`}).join("");
  seg($("#tsel"),"t",[["all","All"],["mc","MCQ & select-all"],["sa","Short & calc"]]);
  seg($("#ssel"),"s",[["all","All"],["quiz","Past quizzes"],["new","New only"],["sgd","Sync/async SGD"]]);
@@ -1047,11 +1360,12 @@ function home(){
  // stats
  const ids=Object.keys(P),seen=ids.length,right=ids.filter(i=>P[i].last===1).length,miss=ids.filter(i=>P[i].last===0).length;
  $("#stats").innerHTML=`<div><b>${seen}/${Q.length}</b><small>seen</small></div><div><b>${seen?Math.round(100*right/seen):0}%</b><small>right last time</small></div><div><b>${miss}</b><small>to redo</small></div>`;
- $("#perl").innerHTML=[1,2,3,4,5,6].map(l=>{const qs=Q.filter(q=>q.l===l),r=qs.filter(q=>P[q.id]&&P[q.id].last===1).length;
+ $("#perl").innerHTML=[1,2,3,4,5,6,7,8,9,10].map(l=>{const qs=Q.filter(q=>q.l===l),r=qs.filter(q=>P[q.id]&&P[q.id].last===1).length;
   return `<div style="margin-top:8px;font-size:14px"><div class="row"><span>L${l}</span><span class="sp"></span><span style="color:var(--mute)">${r}/${qs.length} mastered</span></div><div class="bar"><i style="width:${100*r/qs.length}%;background:${LC[l]}"></i></div></div>`}).join("");
+ mockHome();
 }
 $("#lines").onclick=e=>{const b=e.target.closest(".line");if(!b)return;const l=b.dataset.l;cfg.L[l]=!cfg.L[l];saveCfg();home()};
-function show(id){["home","quiz","done"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+function show(id){if(id!=="mock"&&typeof stopTick==="function")stopTick();["home","quiz","done","mock","mres"].forEach(s=>$("#"+s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
 
 // ---------- ride ----------
 let R=null;
@@ -1155,6 +1469,113 @@ function finish(){
 $("#reset").onclick=()=>$("#confirm").classList.remove("hide");
 $("#cno").onclick=()=>$("#confirm").classList.add("hide");
 $("#cyes").onclick=()=>{P={};save();$("#confirm").classList.add("hide");home()};
+// ---------- mock exam ----------
+const MKEY=KEY+"-mock";
+const MCQ_PLAN={1:4,2:2,3:1,4:2,5:2,6:2,7:2,8:1,9:2,10:2};
+const FR_SLOTS=[{l:[1],sgd:true},{l:[2,3]},{l:[4]},{l:[5]},{l:[6]},{l:[7]},{l:[8,6]},{l:[9]},{l:[10]}];
+const FRPTS=60/9;
+let M=null,tick=null;
+try{M=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){M=null}
+const msave=()=>{try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}};
+const byId={};Q.forEach(q=>byId[q.id]=q);
+if(M&&M.ids.some(id=>!byId[id]))M=null;
+function stopTick(){if(tick){clearInterval(tick);tick=null}}
+const fmt=ms=>{const t=Math.max(0,Math.floor(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+function pickN(arr,n){return shuffle(arr).slice(0,n)}
+function buildMock(){
+ const used=new Set(),ids=[];
+ // Section 1: MCQ / select-all
+ Object.entries(MCQ_PLAN).forEach(([l,n])=>{const c=Q.filter(q=>q.l===+l&&(q.t==="mcq"||q.t==="multi"));pickN(c,n).forEach(q=>{ids.push(q.id);used.add(q.id)})});
+ const s1=shuffle(ids.splice(0));
+ // Section 2: free response (mostly calculations)
+ const s2=FR_SLOTS.map(sl=>{
+  let c=Q.filter(q=>sl.l.includes(q.l)&&(q.t==="fill"||q.t==="short")&&!used.has(q.id));
+  if(sl.sgd){const g=c.filter(q=>/sgd|sync|stale/i.test(q.q+(q.tag||"")));if(g.length)c=g}
+  const fills=c.filter(q=>q.t==="fill"),shorts=c.filter(q=>q.t==="short");
+  const pool=(Math.random()<0.8&&fills.length)||!shorts.length?fills:shorts;
+  const q=pool[Math.random()*pool.length|0];used.add(q.id);return q.id});
+ const all=s1.concat(s2);
+ M={ids:all,ord:all.map(id=>{const q=byId[id];return (q.t==="mcq"||q.t==="multi")?(q.ns?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i))):null}),
+  ans:all.map(()=>({})),start:Date.now(),end:null,sub:false,mark:{},cur:0};
+ msave();
+}
+function mockHome(){
+ const b=$("#mgo");if(!b)return;
+ if(M&&!M.sub){b.textContent=`Resume mock exam · ${fmt(Date.now()-M.start)} in`}else b.textContent="Start mock exam";
+ let last="";try{last=localStorage.getItem(MKEY+"-last")||""}catch(e){}
+ $("#mlast").innerHTML=(M&&M.sub?`<button class="lnk" id="mview" style="min-height:0">Review last mock</button> · `:"")+(last?`Recent scores: ${last}`:"Timer counts up; real exams usually allow ~2 min per MCQ and ~8 per free-response.");
+ const v=$("#mview");if(v)v.onclick=e=>{e.stopPropagation();mresults()};
+}
+$("#mgo").onclick=()=>{if(!M||M.sub)buildMock();mrender()};
+$("#mquit").onclick=()=>{mgrab();msave();home()};
+function startTick(){stopTick();const f=()=>{$("#mtime").textContent=fmt(Date.now()-M.start)};f();tick=setInterval(f,1000)}
+function mrender(){
+ show("mock");startTick();
+ const i=M.cur,n=M.ids.length;
+ $("#mpal").innerHTML=M.ids.map((id,k)=>(k===20?'<span class="gap"></span>':"")+`<button data-j="${k}" class="${answered(k)?"ans":""} ${k===i?"cur":""}" aria-label="Question ${k+1}">${k+1}</button>`).join("");
+ const q=byId[M.ids[i]],a=M.ans[i],sec=i<20?1:2;
+ let body="";
+ if(q.t==="mcq"||q.t==="multi"){const sel=new Set(a.sel||[]);
+  body=`<div class="opts">`+M.ord[i].map((oi,k)=>`<button class="opt${q.t==="multi"?" multi":""}${sel.has(oi)?" sel":""}" data-mo="${oi}"><span class="k">${"ABCDEFGH"[k]}</span><span>${q.o[oi]}</span></button>`).join("")+`</div>`}
+ else if(q.t==="fill"){const v=a.v||[];
+  body=q.p.map((p,k)=>p.c?`<div class="part"><label>${p.k}</label><div class="tf">${p.c.map(o=>`<button class="btn ${v[k]===o?"pri":""}" data-mp="${k}" data-mc="${o.replace(/"/g,"&quot;")}">${o}</button>`).join("")}</div></div>`
+   :`<div class="part"><label for="mp${k}">${p.k}</label><input type="text" id="mp${k}" value="${(v[k]||"").replace(/"/g,"&quot;")}" ${p.n!==undefined?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off"></div>`).join("")}
+ else body=`<label class="lab" for="msa">Write your answer (you'll mark it against the model answer after submitting).</label><textarea id="msa">${(a.txt||"").replace(/</g,"&lt;")}</textarea>`;
+ const pts=sec===1?"2 pts":`${FRPTS.toFixed(2)} pts`+(q.t==="fill"&&q.p.length>1?" · partial credit per part":"");
+ const meta=`<div class="meta"><span class="tag" style="background:var(--g);color:#fff;border-color:var(--g)">Section ${sec}</span><span>Q${i+1} of ${n}</span><span>${pts}</span><span>${q.t==="multi"?"Select ALL that apply":TN[q.t]}</span></div>`;
+ const left=n-M.ids.filter((_,k)=>answered(k)).length;
+ $("#mc").innerHTML=meta+`<div class="qt">${q.q}</div>`+body+`<div class="acts"><button class="btn" data-ma="prev" ${i?"":"disabled"}>← Back</button>${i<n-1?`<button class="btn pri" data-ma="next">Next →</button>`:""}</div><div class="acts" style="margin-top:8px"><button class="btn big" data-ma="submit" style="${i===n-1?"background:var(--g);color:#fff;border-color:var(--g)":""}">Submit exam${left?` (${left} unanswered)`:""}</button></div>`;
+ const c=$("#mc");c.classList.remove("in");void c.offsetWidth;c.classList.add("in");
+}
+function answered(k){const q=byId[M.ids[k]],a=M.ans[k];if(q.t==="mcq"||q.t==="multi")return !!(a.sel&&a.sel.length);if(q.t==="fill")return !!(a.v&&q.p.some((_,j)=>a.v[j]&&String(a.v[j]).trim()));return !!(a.txt&&a.txt.trim())}
+function mgrab(){if(!M||M.sub||$("#mock").classList.contains("hide"))return;const i=M.cur,q=byId[M.ids[i]],a=M.ans[i];
+ if(q.t==="fill"){a.v=a.v||[];q.p.forEach((p,k)=>{if(!p.c){const el=document.getElementById("mp"+k);if(el)a.v[k]=el.value}})}
+ if(q.t==="short"){const el=$("#msa");if(el)a.txt=el.value}
+ msave()}
+$("#mpal").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mgrab();M.cur=+b.dataset.j;msave();mrender()});
+$("#mc").addEventListener("input",()=>{mgrab();const k=M.cur,el=$("#mpal").querySelector(`[data-j="${k}"]`);if(el)el.classList.toggle("ans",answered(k))});
+$("#mc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=M.cur,q=byId[M.ids[i]],a=M.ans[i];
+ if(b.dataset.mo!==undefined){const o=+b.dataset.mo;let s=new Set(a.sel||[]);if(q.t==="mcq")s=new Set([o]);else s.has(o)?s.delete(o):s.add(o);a.sel=[...s];msave();mrender();return}
+ if(b.dataset.mc!==undefined){mgrab();a.v=a.v||[];a.v[+b.dataset.mp]=b.dataset.mc;msave();mrender();return}
+ const act=b.dataset.ma;mgrab();
+ if(act==="prev"){M.cur--;msave();mrender()}
+ else if(act==="next"){M.cur++;msave();mrender()}
+ else if(act==="submit"){const left=M.ids.filter((_,k)=>!answered(k)).length;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=left?`Tap again to submit with ${left} blank`:"Tap again to submit";b.style.background="var(--coral)";b.style.color="#fff";b.style.borderColor="var(--coral)";return}
+  msubmit()}
+});
+function score(k){const q=byId[M.ids[k]],a=M.ans[k];
+ if(k<20){const s=new Set(a.sel||[]);return (q.a.length===s.size&&q.a.every(x=>s.has(x)))?2:0}
+ if(q.t==="fill"){if(M.mark[k]===1)return FRPTS;const g=q.p.map((p,j)=>gradePart(p,(a.v||[])[j]));return FRPTS*g.filter(Boolean).length/q.p.length}
+ return FRPTS*(M.mark[k]||0)}
+function msubmit(){stopTick();M.sub=true;M.end=Date.now();msave();
+ M.ids.forEach((id,k)=>{const q=byId[id];if(q.t==="short")return;const full=k<20?score(k)===2:Math.abs(score(k)-FRPTS)<1e-6;const r=P[id]||{r:0,w:0};full?r.r++:r.w++;r.last=full?1:0;P[id]=r});save();
+ mresults(true)}
+function mresults(fresh){
+ show("mres");
+ const s1=M.ids.slice(0,20).reduce((t,_,k)=>t+score(k),0),s2=M.ids.slice(20).reduce((t,_,k)=>t+score(k+20),0),tot=s1+s2;
+ const unm=M.ids.filter((id,k)=>byId[id].t==="short"&&M.mark[k]===undefined).length;
+ if(fresh){try{const prev=(localStorage.getItem(MKEY+"-last")||"").split(" · ").filter(Boolean);prev.unshift(Math.round(tot)+"");localStorage.setItem(MKEY+"-last",prev.slice(0,5).join(" · "))}catch(e){}}
+ const byL={};M.ids.forEach((id,k)=>{const q=byId[id],mx=k<20?2:FRPTS;byL[q.l]=byL[q.l]||[0,0];byL[q.l][0]+=score(k);byL[q.l][1]+=mx});
+ const weak=Object.entries(byL).filter(([l,[g,m]])=>g/m<0.6).map(([l])=>"L"+l);
+ const head=`<h2 class="tt" style="margin:0 0 4px;font-size:34px"><span id="mtot">${tot.toFixed(1)}</span> / 100</h2>
+ <p class="lab">Section 1: ${s1.toFixed(0)}/40 · Section 2: ${s2.toFixed(1)}/60 · time ${fmt(M.end-M.start)}</p>
+ ${unm?`<p class="hint" style="margin-top:0">${unm} short answer${unm>1?"s are":" is"} unmarked (counted as 0). Mark ${unm>1?"them":"it"} below.</p>`:""}
+ ${weak.length?`<p style="font-size:15px">Under 60% on: <b>${weak.join(", ")}</b>. Drill those lines next.</p>`:""}
+ <div class="acts"><button class="btn pri" id="mnew">New mock exam</button><button class="btn" id="mhome">Back to map</button></div>`;
+ const rows=M.ids.map((id,k)=>{const q=byId[id],a=M.ans[k],mx=k<20?2:FRPTS,sc=score(k);let det="";
+  if(q.t==="mcq"||q.t==="multi"){const s=new Set(a.sel||[]),ans=new Set(q.a);det=M.ord[k].map((oi,j)=>{const cl=ans.has(oi)?"ok":s.has(oi)?"bad":"";return `<div class="rvo ${cl}">${"ABCDEFGH"[j]}. ${q.o[oi]}${s.has(oi)?" ← your pick":""}${ans.has(oi)?" ✓":""}</div>`}).join("")}
+  else if(q.t==="fill"){det=q.p.map((p,j)=>{const v=(a.v||[])[j]||"",g=gradePart(p,v);return `<div class="rvo ${g?"ok":"bad"}">${p.k}: <b>${v||"—"}</b>${g?" ✓":` → ${p.a}`}</div>`}).join("")+(sc<mx-1e-6?`<button class="lnk" data-ov="${k}">My answers were right (give full credit)</button>`:"")}
+  else{const mk=M.mark[k];det=`<div class="rvo">${a.txt?a.txt.replace(/</g,"&lt;"):"<i>blank</i>"}</div><p class="ma" style="margin:8px 0 4px">Model answer</p><div class="rvo ok">${q.a}</div><div class="acts" style="margin-top:8px">${[[0,"0"],[0.5,"Half"],[1,"Full"]].map(([v,t])=>`<button class="btn ${mk===v?"pri":""}" data-mk="${k}" data-v="${v}">${t}</button>`).join("")}</div>`}
+  return `<div class="rv"><div class="meta"><span class="rd" style="background:${LC[q.l]}">L${q.l}</span><span>Q${k+1} · ${k<20?"Sec 1":"Sec 2"}</span><span class="tag ${isQ(q)?"quiz":""}">${q.src}</span><span class="sp"></span><span class="pts" style="color:${sc>=mx-1e-6?"var(--ok)":sc>0?"var(--ink)":"var(--bad)"}">${(+sc.toFixed(2))}/${+mx.toFixed(2)}</span></div><div class="qt" style="font-size:16px">${q.q}</div>${det}<div class="res neu" style="margin-top:8px">${q.e||""}<span class="sl">${q.s}</span></div></div>`}).join("");
+ $("#mr").innerHTML=head+`<p class="lab" style="margin-top:18px">Review</p>`+rows;
+ $("#mnew").onclick=()=>{buildMock();mrender()};
+ $("#mhome").onclick=home;
+}
+$("#mr").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.mk!==undefined){M.mark[+b.dataset.mk]=+b.dataset.v;const q=byId[M.ids[+b.dataset.mk]],r=P[q.id]||{r:0,w:0};const ok=+b.dataset.v===1;ok?r.r++:r.w++;r.last=ok?1:0;P[q.id]=r;save();msave();const y=scrollY;mresults();scrollTo(0,y)}
+ else if(b.dataset.ov!==undefined){M.mark[+b.dataset.ov]=1;msave();const y=scrollY;mresults();scrollTo(0,y)}
+});
 home();
 }
 </script>
